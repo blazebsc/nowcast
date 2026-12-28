@@ -16,6 +16,7 @@
 
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Media.Control.h>
 
 #pragma comment(lib, "windowsapp.lib")
@@ -49,7 +50,9 @@ public:
     bool send_player_command(const QString& player_id, const QString& method) {
         if (!manager_) return false;
         try {
-            for (const auto& session : manager_.GetSessions()) {
+            const auto sessions = manager_.GetSessions();
+            for (uint32_t i = 0; i < sessions.Size(); ++i) {
+                const auto session = sessions.GetAt(i);
                 if (qstring(session.SourceAppUserModelId()) != player_id) continue;
                 if (method == "Next")
                     session.TrySkipNextAsync().get();
@@ -82,7 +85,9 @@ private slots:
         QSet<QString> seen;
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         try {
-            for (const auto& session : manager_.GetSessions()) {
+            const auto sessions = manager_.GetSessions();
+            for (uint32_t si = 0; si < sessions.Size(); ++si) {
+                const auto session = sessions.GetAt(si);
                 const QString id = qstring(session.SourceAppUserModelId());
                 if (id.isEmpty()) continue;
                 try {
