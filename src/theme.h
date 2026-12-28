@@ -6,6 +6,7 @@
 #include <QColor>
 #include <QStyleHints>
 #include <QGuiApplication>
+#include <QPalette>
 #include <QLoggingCategory>
 
 Q_DECLARE_LOGGING_CATEGORY(logApp)
