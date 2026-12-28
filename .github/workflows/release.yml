@@ -104,7 +104,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      - name: Package Windows zip
+      - name: Package Windows portable zip and installer
         shell: bash
         run: |
           set -eu
@@ -123,7 +123,7 @@ jobs:
           if [ ! -f "$ISCC" ]; then
             choco install innosetup -y --no-progress
           fi
-          "$ISCC" "/DMyAppVersion=${VERSION}" packaging/windows/nowcast.iss
+          MSYS_NO_PATHCONV=1 "$ISCC" "/DMyAppVersion=${VERSION}" "packaging\\windows\\nowcast.iss"
           ls -la dist
 
       - name: Upload Windows artifact
