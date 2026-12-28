@@ -153,13 +153,14 @@ static void test_edits(TempRoot& root) {
     {
         const edits::Edit* e = find_edit(catalog, "apple-music-remove-personal-station-from-artist");
         media::Media m = media_from_example(e->example);
-        m = apply_repair(e->id, "apple-music", "", m);
+        // fixed platform: the Windows-only split repair must not run here
+        m = apply_repair(e->id, "apple-music", "linux", m);
         CHECK_STR(m.artist, QString::fromUtf8("Bon Jovi — Crush"));
     }
     {
         const edits::Edit* e = find_edit(catalog, "apple-music-remove-personal-station-from-album");
         media::Media m = media_from_example(e->example);
-        m = apply_repair(e->id, "apple-music", "", m);
+        m = apply_repair(e->id, "apple-music", "linux", m);
         CHECK_STR(m.album, QString::fromUtf8("Crush"));
     }
     {
