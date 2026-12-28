@@ -105,9 +105,9 @@ private slots:
                     if (m.is_empty()) continue;
                     m.playing = status == Status::Playing;
                     const auto tl = session.GetTimelineProperties();
-                    const qint64 start_ms = tl.StartTime().Duration / 10000;
-                    const qint64 end_ms = tl.EndTime().Duration / 10000;
-                    const qint64 pos_ms = tl.Position().Duration / 10000;
+                    const qint64 start_ms = tl.StartTime().count() / 10000;
+                    const qint64 end_ms = tl.EndTime().count() / 10000;
+                    const qint64 pos_ms = tl.Position().count() / 10000;
                     if (end_ms > start_ms) {
                         m.length_ms = end_ms - start_ms;
                         m.position_ms = qMax<qint64>(0, pos_ms - start_ms);
