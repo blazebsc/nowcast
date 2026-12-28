@@ -1,0 +1,40 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/i18n">
+    <file alias="af.qm">i18n/af.qm</file>
+    <file alias="ar.qm">i18n/ar.qm</file>
+    <file alias="be.qm">i18n/be.qm</file>
+    <file alias="bg.qm">i18n/bg.qm</file>
+    <file alias="bs.qm">i18n/bs.qm</file>
+    <file alias="cs.qm">i18n/cs.qm</file>
+    <file alias="de.qm">i18n/de.qm</file>
+    <file alias="el.qm">i18n/el.qm</file>
+    <file alias="en.qm">i18n/en.qm</file>
+    <file alias="es.qm">i18n/es.qm</file>
+    <file alias="fi.qm">i18n/fi.qm</file>
+    <file alias="fr.qm">i18n/fr.qm</file>
+    <file alias="he.qm">i18n/he.qm</file>
+    <file alias="hr.qm">i18n/hr.qm</file>
+    <file alias="hu.qm">i18n/hu.qm</file>
+    <file alias="id.qm">i18n/id.qm</file>
+    <file alias="it.qm">i18n/it.qm</file>
+    <file alias="ja.qm">i18n/ja.qm</file>
+    <file alias="ko.qm">i18n/ko.qm</file>
+    <file alias="nl.qm">i18n/nl.qm</file>
+    <file alias="pl.qm">i18n/pl.qm</file>
+    <file alias="pt-BR.qm">i18n/pt-BR.qm</file>
+    <file alias="pt-PT.qm">i18n/pt-PT.qm</file>
+    <file alias="ro.qm">i18n/ro.qm</file>
+    <file alias="ru.qm">i18n/ru.qm</file>
+    <file alias="sah.qm">i18n/sah.qm</file>
+    <file alias="sk.qm">i18n/sk.qm</file>
+    <file alias="sr.qm">i18n/sr.qm</file>
+    <file alias="th.qm">i18n/th.qm</file>
+    <file alias="tl.qm">i18n/tl.qm</file>
+    <file alias="tr.qm">i18n/tr.qm</file>
+    <file alias="uk.qm">i18n/uk.qm</file>
+    <file alias="vi.qm">i18n/vi.qm</file>
+    <file alias="zh-CN.qm">i18n/zh-CN.qm</file>
+    <file alias="zh-TW.qm">i18n/zh-TW.qm</file>
+  </qresource>
+</RCC>

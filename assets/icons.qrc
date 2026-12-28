@@ -1,0 +1,60 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/icons">
+    <file alias="tray-active.png">tray-active.png</file>
+    <file alias="check.png">check.png</file>
+    <file alias="chevron-down.png">chevron-down.png</file>
+    <file alias="chevron-up.png">chevron-up.png</file>
+    <file alias="tray-idle.png">tray-idle.png</file>
+    <file alias="tray-off.png">tray-off.png</file>
+    <file alias="app-icon.png">app-icon.png</file>
+    <file alias="icon-welcome.png">icons/icon-welcome.png</file>
+    <file alias="icon-general.png">icons/icon-general.png</file>
+    <file alias="icon-appearance.png">icons/icon-appearance.png</file>
+    <file alias="icon-discord.png">icons/icon-discord.png</file>
+    <file alias="icon-services.png">icons/icon-services.png</file>
+    <file alias="icon-metadata.png">icons/icon-metadata.png</file>
+    <file alias="icon-players.png">icons/icon-players.png</file>
+    <file alias="icon-advanced.png">icons/icon-advanced.png</file>
+    <file alias="icon-language.png">icons/icon-language.png</file>
+    <file alias="icon-welcome-a.png">icons/icon-welcome-a.png</file>
+    <file alias="icon-general-a.png">icons/icon-general-a.png</file>
+    <file alias="icon-appearance-a.png">icons/icon-appearance-a.png</file>
+    <file alias="icon-discord-a.png">icons/icon-discord-a.png</file>
+    <file alias="icon-services-a.png">icons/icon-services-a.png</file>
+    <file alias="icon-metadata-a.png">icons/icon-metadata-a.png</file>
+    <file alias="icon-players-a.png">icons/icon-players-a.png</file>
+    <file alias="icon-advanced-a.png">icons/icon-advanced-a.png</file>
+    <file alias="icon-language-a.png">icons/icon-language-a.png</file>
+    <file alias="chevron-down.png">icons/chevron-down.png</file>
+    <file alias="chevron-up.png">icons/chevron-up.png</file>
+    <file alias="switch-off.png">icons/switch-off.png</file>
+    <file alias="switch-on.png">icons/switch-on.png</file>
+    <file alias="switch-off-light.png">icons/switch-off-light.png</file>
+    <file alias="switch-on-light.png">icons/switch-on-light.png</file>
+    <file alias="icon-nowplaying.png">icons/icon-nowplaying.png</file>
+    <file alias="icon-nowplaying-a.png">icons/icon-nowplaying-a.png</file>
+    <file alias="icon-statistics.png">icons/icon-statistics.png</file>
+    <file alias="icon-statistics-a.png">icons/icon-statistics-a.png</file>
+    <file alias="icon-about.png">icons/icon-about.png</file>
+    <file alias="icon-about-a.png">icons/icon-about-a.png</file>
+  </qresource>
+  <qresource prefix="/identities">
+    <file alias="proxy-clients-cert.pem">identities/proxy-clients-cert.pem</file>
+    <file alias="proxy-server-cert.pem">identities/proxy-server-cert.pem</file>
+  </qresource>
+  <qresource prefix="/presets">
+    <file alias="preset-filters.json">preset-filters.json</file>
+  </qresource>
+  <qresource prefix="/icons">
+    <file alias="cat-welcome.png">cat-welcome.png</file>
+    <file alias="cat-general.png">cat-general.png</file>
+    <file alias="cat-appearance.png">cat-appearance.png</file>
+    <file alias="cat-discord.png">cat-discord.png</file>
+    <file alias="cat-services.png">cat-services.png</file>
+    <file alias="cat-metadata.png">cat-metadata.png</file>
+    <file alias="cat-players.png">cat-players.png</file>
+    <file alias="cat-advanced.png">cat-advanced.png</file>
+    <file alias="cat-language.png">cat-language.png</file>
+  </qresource>
+</RCC>

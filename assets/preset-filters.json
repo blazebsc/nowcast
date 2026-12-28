@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "meta": {
+    "preset": true,
+    "player_namespaces": {
+      "musicpresence": {
+        "url": "https://live.musicpresence.app/v3/players.json",
+        "version": 3
+      }
+    },
+    "defaults": {
+      "match_case_sensitive": true
+    }
+  },
+  "constants": {
+    "APPLE_MUSIC_STATION_REGEX": "(.+s\\ Sender|.+\u2019s\\ Station|.+\u3055\u3093\u306e\u30b9\u30c6\u30fc\u30b7\u30e7\u30f3|.+\u7684\u7535\u53f0|.+\u7684\u96fb\u53f0|.+\uc758\\ \uc2a4\ud14c\uc774\uc158|Emisora\\ de\\ .+|Estaci\u00f3n\\ de\\ .+|Esta\u00e7\u00e3o\\ de\\ .+|Station\\ de\\ :\\ .+|Station\\ f\u00f6r\\ .+|Station\\ van\\ .+|Stazione\\ di\\ .+|\u041c\u043e\u044f\\ \u0441\u0442\u0430\u043d\u0446\u0438\u044f\\ \\(.+\\))"
+  },
+  "raw_filters": [
+    {
+      "id": "apple-music-filter-station-in-title",
+      "name": "Remove personal station names",
+      "description": "Filters out media that contains a personal station name in the title for privacy.",
+      "player": "apple-music",
+      "match": {
+        "title": "^.*@APPLE_MUSIC_STATION_REGEX@.*$"
+      },
+      "example": {
+        "title": "John Doe\u2019s Station"
+      }
+    },
+    {
+      "id": "apple-music-filter-connecting-in-title",
+      "name": "Remove media with the title \"Connecting\u2019\"",
+      "description": "Filters out media that has a \"Connecting\\u2019\" title and no artist.",
+      "player": "apple-music",
+      "match": {
+        "title": {
+          "pattern": "^Connecting(?:\\.\\.\\.|\\x{2026})$",
+          "case_sensitive": false
+        },
+        "artist": ""
+      },
+      "example": {
+        "title": "Connecting\u2026"
+      }
+    },
+    {
+      "id": "tidal-filter-bad-startup-media",
+      "name": "Remove bad start-up metadata",
+      "description": "Filters out bad metadata that is reported at start-up of the TIDAL app.",
+      "player": "tidal",
+      "match": {
+        "title": "^(?:TIDAL|Home - TIDAL|Home \\x{2013} TIDAL|desktop.tidal.com)$",
+        "artist": ""
+      },
+      "example": {
+        "title": "Home \u2013 TIDAL"
+      }
+    },
+    {
+      "id": "spotify-filter-advertisements",
+      "name": "Remove advertisements",
+      "description": "Attempts to filter out advertisements reported by Spotify.",
+      "player": "spotify",
+      "match": {
+        "title": ".+",
+        "album": ""
+      }
+    },
+    {
+      "id": "deezer-filter-advertisements",
+      "name": "Remove advertisements",
+      "description": "Attempts to filter out advertisements reported by Deezer.",
+      "player": "deezer",
+      "match": {
+        "title": {
+          "pattern": "^-.+\\bdeezer$",
+          "case_sensitive": false
+        }
+      }
+    }
+  ],
+  "repair_replacements": [
+    {
+      "id": "apple-music-remove-personal-station-from-artist",
+      "name": "Anonymize stations in the artist name",
+      "description": "Removes any personal station name from the artist for privacy.",
+      "player": "apple-music",
+      "transform": {
+        "match": {
+          "artist": "^(?<artist>.+\\x{2014}.+?)\\s*\\x{2014}\\s*@APPLE_MUSIC_STATION_REGEX@.*$"
+        },
+        "update": {
+          "artist": "$artist"
+        }
+      },
+      "example": {
+        "title": "It's My Life",
+        "artist": "Bon Jovi \u2014 Crush \u2014 John Doe\u2019s Station"
+      }
+    },
+    {
+      "id": "apple-music-remove-personal-station-from-album",
+      "name": "Anonymize stations in the album name",
+      "description": "Removes any personal station name from the album for privacy.",
+      "player": "apple-music",
+      "transform": {
+        "match": {
+          "album": "^(?<album>.+?)\\s*\\x{2014}\\s*@APPLE_MUSIC_STATION_REGEX@.*$"
+        },
+        "update": {
+          "album": "$album"
+        }
+      },
+      "example": {
+        "title": "It's My Life",
+        "artist": "Bon Jovi",
+        "album": "Crush \u2014 John Doe\u2019s Station"
+      }
+    },
+    {
+      "id": "apple-music-split-combined-artist-and-album",
+      "name": "Split combined artist and album",
+      "description": "Splits the artist field which wrongfully contains both the artist and album name, separated by a dash.",
+      "player": "apple-music",
+      "platform": "windows",
+      "transform": {
+        "match": {
+          "artist": "^\\s*(?<artist>\\S.*?)\\s*\\x{2014}\\s*(?<album>\\S.*?)\\s*$",
+          "album": ""
+        },
+        "update": {
+          "artist": "$artist",
+          "album": "$album"
+        }
+      },
+      "example": {
+        "title": "It's My Life",
+        "artist": "Bon Jovi \u2014 Crush"
+      }
+    },
+    {
+      "id": "apple-music-remove-incorrect-album-artist",
+      "name": "Remove incorrect album artist",
+      "description": "Removes the album artist which is always identical to the track artist and also incorrectly contains the album name.",
+      "player": "apple-music",
+      "platform": "windows",
+      "transform": {
+        "match": {
+          "album_artist": "^\\s*(?:\\S.*?)\\s*\\x{2014}\\s*(?:\\S.*?)\\s*$"
+        },
+        "update": {
+          "album_artist": ""
+        }
+      },
+      "example": {
+        "title": "Dance Again (Without Pitbull)",
+        "artist": "Jennifer Lopez",
+        "album": "Ultimate Workout",
+        "album_artist": "Jennifer Lopez \u2014 Ultimate Workout"
+      }
+    }
+  ],
+  "recommended_replacements": [
+    {
+      "id": "apple-music-remove-album-suffix-single",
+      "name": "Remove \"- Single\" from the album name",
+      "description": "Removes any \"- Single\" suffix from album names.",
+      "player": "apple-music",
+      "transform": {
+        "search": {
+          "album": "\\s+(?:-|\\x{2013}|\\x{2014})\\s+Single$"
+        },
+        "replace": {
+          "album": ""
+        }
+      },
+      "example": {
+        "title": "Dance Monkey",
+        "artist": "Tones And I",
+        "album": "Dance Monkey - Single"
+      }
+    },
+    {
+      "id": "apple-music-remove-album-suffix-ep",
+      "name": "Remove \"- EP\" from the album name",
+      "description": "Removes any \"- EP\" suffix from album names.",
+      "player": "apple-music",
+      "transform": {
+        "search": {
+          "album": "\\s+(?:-|\\x{2013}|\\x{2014})\\s+EP$"
+        },
+        "replace": {
+          "album": ""
+        }
+      },
+      "example": {
+        "title": "Faded",
+        "artist": "Alan Walker",
+        "album": "Faded - EP"
+      }
+    }
+  ],
+  "optional_replacements": []
+}

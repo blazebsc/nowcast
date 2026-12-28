@@ -1,0 +1,2412 @@
+{
+ "Application": [
+  [
+   "Automation permission denied",
+   ""
+  ],
+  [
+   "<p><b>{app_name} is not allowed to automate \"{player_name}\".</b></p><p>Open your system settings and enable automation for \"{player_name}\" under \"Privacy&nbsp;&amp;&nbsp;Security\" > \"Automation\" > \"{app_name}\".</p>",
+   ""
+  ],
+  [
+   "Open settings",
+   ""
+  ],
+  [
+   "disabled",
+   ""
+  ],
+  [
+   "enabled",
+   ""
+  ],
+  [
+   "now active",
+   ""
+  ],
+  [
+   "{media_title} by {media_artist}",
+   ""
+  ],
+  [
+   "Presence disabled",
+   ""
+  ],
+  [
+   "Click to enable",
+   ""
+  ],
+  [
+   "Presence is enabled",
+   ""
+  ],
+  [
+   "Waiting for Discord",
+   ""
+  ],
+  [
+   "Waiting for media playback",
+   ""
+  ],
+  [
+   "Presence is active",
+   ""
+  ],
+  [
+   "Donate",
+   ""
+  ],
+  [
+   "Support my work with a small donation",
+   ""
+  ],
+  [
+   "Exit",
+   ""
+  ],
+  [
+   "Toggle presence per application",
+   ""
+  ],
+  [
+   "Settings",
+   ""
+  ],
+  [
+   "Dismiss",
+   ""
+  ],
+  [
+   "There currently are no news from the developer. Check back later or enable news notifications in the settings to get notified as soon as there are any news available.",
+   ""
+  ],
+  [
+   "Something is not working",
+   ""
+  ],
+  [
+   "Check for updates",
+   ""
+  ],
+  [
+   "Checking for updates...",
+   ""
+  ],
+  [
+   "Help",
+   ""
+  ],
+  [
+   "News from the developer",
+   ""
+  ],
+  [
+   "Submit detected media players",
+   ""
+  ],
+  [
+   "Report a problem on GitHub",
+   ""
+  ],
+  [
+   "Join our Discord server",
+   ""
+  ],
+  [
+   "Support development with a donation",
+   ""
+  ],
+  [
+   "Star the project on GitHub",
+   ""
+  ],
+  [
+   "What's coming next?",
+   ""
+  ],
+  [
+   "Privacy Notice",
+   ""
+  ],
+  [
+   "About",
+   ""
+  ],
+  [
+   "You are using version {version}",
+   ""
+  ],
+  [
+   "View the latest news",
+   ""
+  ],
+  [
+   "View changelog",
+   ""
+  ],
+  [
+   "New version available",
+   ""
+  ],
+  [
+   "Click to download version {version}",
+   ""
+  ],
+  [
+   "Cancelling downloads...",
+   ""
+  ],
+  [
+   "Install",
+   ""
+  ],
+  [
+   "Automatic updates are enabled",
+   ""
+  ],
+  [
+   "Enable automatic updates",
+   ""
+  ],
+  [
+   "Installing...",
+   ""
+  ],
+  [
+   "Automatic updates are disabled",
+   ""
+  ],
+  [
+   "Click to install version {version}",
+   ""
+  ],
+  [
+   "Visit the download page",
+   ""
+  ],
+  [
+   "Installing update...",
+   ""
+  ],
+  [
+   "No updates available",
+   ""
+  ],
+  [
+   "Updated to version {version}",
+   ""
+  ],
+  [
+   "Restart the application",
+   ""
+  ],
+  [
+   "Something went wrong",
+   ""
+  ],
+  [
+   "New version installed",
+   ""
+  ],
+  [
+   "Installed",
+   ""
+  ],
+  [
+   "Update installed",
+   ""
+  ],
+  [
+   "Restart",
+   ""
+  ],
+  [
+   "<p><b>Updated to version {version}.</b></p>\n<p>Restart the application to run the newest version.</p>",
+   ""
+  ],
+  [
+   "Error: Installation failed",
+   ""
+  ],
+  [
+   "Report this problem",
+   ""
+  ],
+  [
+   "Update installation failed",
+   ""
+  ],
+  [
+   "Error",
+   ""
+  ],
+  [
+   "<p>An error occurred while installing the update:</p>\n<p>{error_message}</p>",
+   ""
+  ],
+  [
+   "Download manually",
+   ""
+  ],
+  [
+   "Feel free to join our Discord server! Meet other users, make suggestions and stay up to date. Click here or in the Help menu to join.",
+   ""
+  ],
+  [
+   "Do you like {app_name}?\nYou can support the development with a donation. Click here or in the tray menu for more info.",
+   ""
+  ],
+  [
+   "Do not show this again",
+   ""
+  ],
+  [
+   "Update available",
+   ""
+  ],
+  [
+   "<p><b>A new {app_name} version is available.</b></p><p>Read the changelog below to see what's new.</p>",
+   ""
+  ],
+  [
+   "Try again",
+   ""
+  ],
+  [
+   "Download",
+   ""
+  ],
+  [
+   "New version installed",
+   ""
+  ],
+  [
+   "What's new?",
+   ""
+  ],
+  [
+   "Got it",
+   ""
+  ],
+  [
+   "This is only shown when a new version is launched.",
+   ""
+  ],
+  [
+   "Changelog",
+   ""
+  ],
+  [
+   "First launch",
+   ""
+  ],
+  [
+   "<p><b>Click the icon in the tray menu to open the controls.</b></p><p>{app_name} runs in the background and can always be accessed this way. You can control which media players are shared in your status and what your status looks like.</p>",
+   ""
+  ],
+  [
+   "Got it!",
+   ""
+  ],
+  [
+   "Version {version}",
+   ""
+  ],
+  [
+   "License",
+   ""
+  ],
+  [
+   "Privacy Notice",
+   ""
+  ],
+  [
+   "Report an issue",
+   ""
+  ],
+  [
+   "Do you like {app_name}? <a {attributes}>Support development with a donation</a>",
+   ""
+  ],
+  [
+   "Wanna help in other ways? <a {attributes}>Get involved!</a>",
+   ""
+  ],
+  [
+   "Thanks to everyone who helped translate the app:",
+   ""
+  ]
+ ],
+ "NewsDialog": [
+  [
+   "OK",
+   ""
+  ],
+  [
+   "Close anyway",
+   ""
+  ],
+  [
+   "News",
+   ""
+  ]
+ ],
+ "SettingsWindow": [
+  [
+   "Check for updates",
+   ""
+  ],
+  [
+   "Settings",
+   ""
+  ],
+  [
+   "General",
+   ""
+  ],
+  [
+   "Discord",
+   ""
+  ],
+  [
+   "Services",
+   ""
+  ],
+  [
+   "Advanced",
+   ""
+  ],
+  [
+   "Metadata",
+   ""
+  ],
+  [
+   "Donate",
+   ""
+  ],
+  [
+   "News",
+   ""
+  ],
+  [
+   "Edits",
+   ""
+  ],
+  [
+   "Appearance",
+   ""
+  ],
+  [
+   "Language / {language}",
+   ""
+  ],
+  [
+   "Help with translating",
+   ""
+  ],
+  [
+   "Apply",
+   ""
+  ],
+  [
+   "System language",
+   ""
+  ],
+  [
+   "Appearance",
+   ""
+  ],
+  [
+   "Tray icon theme",
+   ""
+  ],
+  [
+   "System theme",
+   ""
+  ],
+  [
+   "Light",
+   ""
+  ],
+  [
+   "Dark",
+   ""
+  ],
+  [
+   "App theme",
+   ""
+  ],
+  [
+   "To exit the application, when the menu bar icon is hidden, click \"{exit_category_name}\" in the sidebar.",
+   ""
+  ],
+  [
+   "To exit the application, when the tray icon is hidden, click \"{exit_category_name}\" in the sidebar.",
+   ""
+  ],
+  [
+   "Open the settings when the app is launched again",
+   ""
+  ],
+  [
+   "Always open the last used settings category",
+   ""
+  ],
+  [
+   "Windows settings",
+   ""
+  ],
+  [
+   "Start {app_name} at login",
+   ""
+  ],
+  [
+   "Updates",
+   ""
+  ],
+  [
+   "Install updates automatically",
+   ""
+  ],
+  [
+   "Notify when a new version is available",
+   ""
+  ],
+  [
+   "See what's new when launching a new version",
+   ""
+  ],
+  [
+   "Checking for updates...",
+   ""
+  ],
+  [
+   "View changelog",
+   ""
+  ],
+  [
+   "News",
+   ""
+  ],
+  [
+   "Notify about news from the developer",
+   ""
+  ],
+  [
+   "View the latest news",
+   ""
+  ],
+  [
+   "Reset",
+   ""
+  ],
+  [
+   "Individual settings",
+   ""
+  ],
+  [
+   "Always show \"{podcast_activity_name}\" when listening to podcasts",
+   ""
+  ],
+  [
+   "Only show podcasts in your status",
+   ""
+  ],
+  [
+   "Never show podcasts",
+   ""
+  ],
+  [
+   "Display as \"{player_name}\"",
+   ""
+  ],
+  [
+   "To display custom text, go to {discord_developer_portal_url} and click on \"{new_application_button_name}\". Then enter the desired name and click on \"{create_button_name}\". On the new page that opened, look for \"{application_id_section_name}\", then copy the number that is displayed and paste it into the field above.",
+   ""
+  ],
+  [
+   "Custom",
+   ""
+  ],
+  [
+   "Profile display text",
+   ""
+  ],
+  [
+   "Application ID",
+   ""
+  ],
+  [
+   "Automatic",
+   ""
+  ],
+  [
+   "Invalid",
+   ""
+  ],
+  [
+   "\"{quoted_text}\"",
+   ""
+  ],
+  [
+   "Checking...",
+   ""
+  ],
+  [
+   "Show the album name when the artist is missing",
+   ""
+  ],
+  [
+   "Do not show any song information",
+   ""
+  ],
+  [
+   "Buttons",
+   ""
+  ],
+  [
+   "Custom button link",
+   ""
+  ],
+  [
+   "Network error",
+   ""
+  ],
+  [
+   "Error",
+   ""
+  ],
+  [
+   "Request failed",
+   ""
+  ],
+  [
+   "Toggle presence per Discord user",
+   ""
+  ],
+  [
+   "Switch to AppleScript when an error occurs",
+   ""
+  ],
+  [
+   "It can happen that the native system interface stops working with the next macOS update. Enable this option to automatically switch to AppleScript then.",
+   ""
+  ],
+  [
+   "Get additional artists",
+   ""
+  ],
+  [
+   "Get animated album covers (experimental)",
+   ""
+  ],
+  [
+   "Send your country code",
+   ""
+  ],
+  [
+   "Song information",
+   ""
+  ],
+  [
+   "Exit",
+   ""
+  ],
+  [
+   "Scrobbling",
+   ""
+  ],
+  [
+   "Accounts",
+   ""
+  ],
+  [
+   "Players",
+   ""
+  ],
+  [
+   "Configuration",
+   ""
+  ],
+  [
+   "Menu bar icon theme",
+   ""
+  ],
+  [
+   "Interaction",
+   ""
+  ],
+  [
+   "Show the app icon in the menu bar",
+   ""
+  ],
+  [
+   "Show the app icon in the task bar",
+   ""
+  ],
+  [
+   "Show the app icon in the system tray",
+   ""
+  ],
+  [
+   "Open the settings by left-clicking the tray icon",
+   ""
+  ],
+  [
+   "Show the welcome page when opening the settings",
+   ""
+  ],
+  [
+   "News pop-ups are only shown at the start of the app and never while you are using it. Leave notifications enabled, so you're always up-to-date on recent developments.",
+   ""
+  ],
+  [
+   "{type} / Listening to \u2026",
+   ""
+  ],
+  [
+   "{type} / Watching \u2026",
+   ""
+  ],
+  [
+   "{type} / Playing \u2026",
+   ""
+  ],
+  [
+   "Display text",
+   ""
+  ],
+  [
+   "Player name",
+   ""
+  ],
+  [
+   "Artist line",
+   ""
+  ],
+  [
+   "Title line",
+   ""
+  ],
+  [
+   "Media type",
+   ""
+  ],
+  [
+   "Show the song title and artist on a single line",
+   ""
+  ],
+  [
+   "Show the artist and album on a single line",
+   ""
+  ],
+  [
+   "Swap the order of the song title and artist",
+   ""
+  ],
+  [
+   "Prefix the artist name with \"{prefix}\"",
+   ""
+  ],
+  [
+   "Prefix the album name with \"{prefix}\"",
+   ""
+  ],
+  [
+   "Show the album name",
+   ""
+  ],
+  [
+   "Show playback information",
+   ""
+  ],
+  [
+   "Paused media",
+   ""
+  ],
+  [
+   "Show paused media in your status",
+   ""
+  ],
+  [
+   "Show a paused icon when music is paused",
+   ""
+  ],
+  [
+   "Freeze the progress bar for paused media",
+   ""
+  ],
+  [
+   "Show for how long media is paused",
+   ""
+  ],
+  [
+   "Offline players",
+   ""
+  ],
+  [
+   "Show a playing icon when music is playing",
+   ""
+  ],
+  [
+   "Show the logo of the media player",
+   ""
+  ],
+  [
+   "These settings do not apply to streaming services",
+   ""
+  ],
+  [
+   "Media player logo",
+   ""
+  ],
+  [
+   "Music note",
+   ""
+  ],
+  [
+   "Playback state",
+   ""
+  ],
+  [
+   "CD",
+   ""
+  ],
+  [
+   "{app_name} logo",
+   ""
+  ],
+  [
+   "Miscellaneous",
+   ""
+  ],
+  [
+   "Placeholder for missing cover images",
+   ""
+  ],
+  [
+   "Reset all",
+   ""
+  ],
+  [
+   "Remove player",
+   ""
+  ],
+  [
+   "Upload cover images from media players",
+   ""
+  ],
+  [
+   "Import your scrobbling license",
+   ""
+  ],
+  [
+   "Drop your license file in this window to import it.",
+   ""
+  ],
+  [
+   "Welcome",
+   ""
+  ],
+  [
+   "Settings",
+   ""
+  ],
+  [
+   "Artists",
+   ""
+  ],
+  [
+   "License",
+   ""
+  ],
+  [
+   "Presence",
+   ""
+  ],
+  [
+   "Activity type",
+   ""
+  ],
+  [
+   "Links",
+   ""
+  ],
+  [
+   "Clicking the title opens the track page",
+   ""
+  ],
+  [
+   "Clicking the artist opens the artist page",
+   ""
+  ],
+  [
+   "Clicking the album opens the album page",
+   ""
+  ],
+  [
+   "This only applies to songs from streaming services, and only if the respective music API is enabled under {services_panel}.",
+   ""
+  ],
+  [
+   "Show a custom button",
+   ""
+  ],
+  [
+   "Custom text",
+   ""
+  ],
+  [
+   "Invalid URL",
+   ""
+  ],
+  [
+   "Show a button that links to the song",
+   ""
+  ],
+  [
+   "Display the song link button as \"{play_on_player}\"",
+   ""
+  ],
+  [
+   "Show the \"{branding_text}\" button",
+   ""
+  ],
+  [
+   "The song link button is only shown for streaming services and only, if the respective music API is enabled under {services_panel}. It is always shown, if \"{setting_name}\" under {section_name} is disabled, to comply with music API terms.",
+   ""
+  ],
+  [
+   "Enable presence",
+   ""
+  ],
+  [
+   "Disable all players by default",
+   ""
+  ],
+  [
+   "Toggle presence per application",
+   ""
+  ],
+  [
+   "Reset to default",
+   ""
+  ],
+  [
+   "Media detection",
+   ""
+  ],
+  [
+   "Use native system interfaces",
+   ""
+  ],
+  [
+   "Use AppleScript automation",
+   ""
+  ],
+  [
+   "AppleScript automation can be more reliable, but only works with Apple Music and Spotify. Using the native system interface works with all media players.",
+   ""
+  ],
+  [
+   "Album covers",
+   ""
+  ],
+  [
+   "Don't spam this. Try again in {amount} seconds",
+   ""
+  ],
+  [
+   "Always use local cover images",
+   ""
+  ],
+  [
+   "Use the TIDAL API, when listening to TIDAL",
+   ""
+  ],
+  [
+   "Use the Deezer API, when listening to Deezer",
+   ""
+  ],
+  [
+   "Use the Spotify API, when listening to Spotify",
+   ""
+  ],
+  [
+   "Use the Apple Music API, when listening to Apple Music",
+   ""
+  ],
+  [
+   "Use the iTunes API, when listening to Apple Music",
+   ""
+  ],
+  [
+   "For more information on what data is transmitted to these services and how this data is used, please read the <a {attributes}>Privacy Notice</a>.",
+   ""
+  ],
+  [
+   "Music API configuration",
+   ""
+  ],
+  [
+   "Get album cover images",
+   ""
+  ],
+  [
+   "Guess the album when it's missing",
+   ""
+  ],
+  [
+   "Sending your country code is required to find certain songs that are only available in specific countries and can improve search results. Your country code is removed from any links before they are shown in your Discord status.",
+   ""
+  ],
+  [
+   "Country code",
+   ""
+  ],
+  [
+   "You can set the country code manually, if your device's and streaming service's country mismatch. Set this to the <a {attributes}>two-letter country code</a> of your streaming service.",
+   ""
+  ],
+  [
+   "Automatic",
+   ""
+  ],
+  [
+   "Required",
+   ""
+  ],
+  [
+   "Personal Spotify API credentials",
+   ""
+  ],
+  [
+   "Music APIs",
+   ""
+  ],
+  [
+   "<p>To use the Spotify API, Spotify Premium is required. Create a Spotify application in the <a {spotify_attributes}>Spotify Developer Dashboard</a>, then scroll down to {section_name} and enter the application credentials.</p><p>For more information, <a {documentation_attributes}>read the documentation</a>.</p>",
+   ""
+  ],
+  [
+   "Credentials required",
+   ""
+  ],
+  [
+   "{size}x{size}",
+   ""
+  ],
+  [
+   "Automatic",
+   ""
+  ],
+  [
+   "Maximum",
+   ""
+  ],
+  [
+   "Album cover size",
+   ""
+  ],
+  [
+   "Selecting a cover image size only affects covers retrieved from music APIs. Local cover images from media players are currently limited to only a single size.",
+   ""
+  ],
+  [
+   "Entering your own credentials can help with retrieving additional song metadata more reliably. Go to <a {attributes}>{spotify_developer_dashboard_link}</a> and click on \"{create_app_text}\", enter your information, then copy the \"{client_id_text}\" and \"{client_secret_text}\" and paste them above.",
+   ""
+  ],
+  [
+   "Personal TIDAL API credentials",
+   ""
+  ],
+  [
+   "Entering your own credentials can help with retrieving additional song metadata more reliably. Go to <a {attributes}>{tidal_developer_dashboard_link}</a> and click on \"{create_app_text}\", enter your information, then copy the \"{client_id_text}\" and \"{client_secret_text}\" and paste them above.",
+   ""
+  ],
+  [
+   "Custom cover proxy server",
+   ""
+  ],
+  [
+   "Websocket URL",
+   ""
+  ],
+  [
+   "Optional",
+   ""
+  ],
+  [
+   "Username",
+   ""
+  ],
+  [
+   "Password",
+   ""
+  ],
+  [
+   "Save",
+   ""
+  ],
+  [
+   "Need help? <a {attributes}>Read the documentation</a>.",
+   ""
+  ],
+  [
+   "Disable TLS verification",
+   ""
+  ],
+  [
+   "Testing connection details...",
+   ""
+  ],
+  [
+   "Connection failed. <a {attributes}>Need help?</a>",
+   ""
+  ],
+  [
+   "Success! Connection details saved.",
+   ""
+  ],
+  [
+   "Maximum image size (in pixels)",
+   ""
+  ],
+  [
+   "Minimum required cache duration (in seconds)",
+   ""
+  ],
+  [
+   "You can host your own server to display higher quality cover images and to be independent of the built-in server. For more information read the <a {attributes}>documentation</a>.",
+   ""
+  ],
+  [
+   "View",
+   ""
+  ],
+  [
+   "A replacement with this name already exists.",
+   ""
+  ],
+  [
+   "Presets",
+   ""
+  ],
+  [
+   "Replacements",
+   ""
+  ],
+  [
+   "New replacement",
+   ""
+  ],
+  [
+   "Something went wrong",
+   ""
+  ],
+  [
+   "Edit replacement",
+   ""
+  ],
+  [
+   "General",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::DiscordIntroPanel": [
+  [
+   "Right-click the menu bar icon to change settings quickly",
+   ""
+  ],
+  [
+   "Right-click the tray menu icon to change settings quickly",
+   ""
+  ],
+  [
+   "Discord Rich Presence",
+   ""
+  ],
+  [
+   "Discord",
+   ""
+  ],
+  [
+   "Show your friends what you are listening to by displaying the currently playing song on your Discord profile! This works with almost any media player.",
+   ""
+  ],
+  [
+   "Install and run the <a {discord_attributes}>Discord desktop app</a>",
+   ""
+  ],
+  [
+   "Make sure <a {activity_sharing_attributes}>Activity Sharing</a> is enabled in your Discord account settings",
+   ""
+  ],
+  [
+   "Play music with your media player. You currently need to use the desktop app version of your media player, but <a {browser_support_attributes}>browser support</a> is coming soon. Depending on your media player you may also need a <a {plugin_attributes}>plugin</a>",
+   ""
+  ],
+  [
+   "Go to {settings} for general configuration",
+   ""
+  ],
+  [
+   "Settings",
+   ""
+  ],
+  [
+   "Go to {appearance} to customize your status",
+   ""
+  ],
+  [
+   "Appearance",
+   ""
+  ],
+  [
+   "Go to {services} to configure how external services are used",
+   ""
+  ],
+  [
+   "Services",
+   ""
+  ],
+  [
+   "Also have a look at the <a {media_players_attributes}>list of supported media players</a>, the <a {help_attributes}>help page</a> and how to <a {add_support_attributes}>add support for another media player</a>.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::DonatePanel": [
+  [
+   "Support the project",
+   ""
+  ],
+  [
+   "{app_name} is made by a single developer and relies on donations from users like you to receive continuous updates. Donations also make it possible to spend time working on new features like <a {scrobbling_attributes}>Scrobbling</a> and <a {listening_along_attributes}>Listening along</a>.",
+   ""
+  ],
+  [
+   "Donation options",
+   ""
+  ],
+  [
+   "{github_sponsors}: Credit card only",
+   ""
+  ],
+  [
+   "no fees",
+   ""
+  ],
+  [
+   "{buy_me_a_coffee}: Accepts digital wallets",
+   ""
+  ],
+  [
+   "5% fee",
+   ""
+  ],
+  [
+   "{ko_fi}: Accepts PayPal and local payment methods",
+   ""
+  ],
+  [
+   "{patreon}: Monthly donations only",
+   ""
+  ],
+  [
+   "8% fee",
+   ""
+  ],
+  [
+   "For a list of recent donations, current sponsors and answers to frequently asked questions, visit the website: {website_url}",
+   ""
+  ],
+  [
+   "How your donation helps",
+   ""
+  ],
+  [
+   "By donating, you actively fund the development of new features:",
+   ""
+  ],
+  [
+   "<a {scrobbling_attributes}>Scrobbling</a>: Reliable and feature-rich scrobbling to {lastfm} and other services is nearly ready to be published and will be released in version {version}",
+   ""
+  ],
+  [
+   "<a {browser_support_attributes}>Browser support</a>: Compatibility with various websites and online music platforms. Powered by the {media_control} browser extension",
+   ""
+  ],
+  [
+   "<a {listening_along_attributes}>Listening along</a>: Listen to music together with your friends, across streaming services and across different media players",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::HelpLinksPanel": [
+  [
+   "Need help?",
+   ""
+  ],
+  [
+   "Visit the <a {help_attributes}>help page</a> for solutions to common problems",
+   ""
+  ],
+  [
+   "Join the Discord server: {discord_invite_link}",
+   ""
+  ],
+  [
+   "Report a bug or suggest a new feature <a {issue_tracker_attributes}>here</a>",
+   ""
+  ],
+  [
+   "Check out the <a {media_players_attributes}>list of supported media players</a>",
+   ""
+  ],
+  [
+   "Find out how to <a {add_support_attributes}>add support for another media player</a>",
+   ""
+  ],
+  [
+   "Read the documentation at {documentation_link}",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::IntroPanel": [
+  [
+   "Getting started",
+   ""
+  ],
+  [
+   "Learn more",
+   ""
+  ],
+  [
+   "Show less",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::MetadataEditCardWidget": [
+  [
+   "Disable",
+   ""
+  ],
+  [
+   "Enable",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::MetadataEditsPresetsPanel": [
+  [
+   "Basic filters",
+   ""
+  ],
+  [
+   "Basic replacements",
+   ""
+  ],
+  [
+   "Advanced replacements",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::MetadataEditsReplacementsPanel": [
+  [
+   "Custom replacements are currently only available for scrobbling. Your replacements are only applied after connecting an account.",
+   ""
+  ],
+  [
+   "Custom replacements are currently only available for scrobbling and require a license.",
+   ""
+  ],
+  [
+   "Custom replacements are currently only available for scrobbling and your free trial has ended. Buy a license to continue using this feature.",
+   ""
+  ],
+  [
+   "Custom replacements are currently only available for scrobbling and your license has expired. Buy a new license to continue using this feature.",
+   ""
+  ],
+  [
+   "Custom replacements",
+   ""
+  ],
+  [
+   "Create your first replacement",
+   ""
+  ],
+  [
+   "Create another replacement",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::MetadataIntroPanel": [
+  [
+   "{category} / {tab}",
+   ""
+  ],
+  [
+   "Metadata",
+   ""
+  ],
+  [
+   "Edit music metadata with custom regular expressions and useful presets.",
+   ""
+  ],
+  [
+   "Go to {presets} to look at all available presets",
+   ""
+  ],
+  [
+   "Edits",
+   ""
+  ],
+  [
+   "Presets",
+   ""
+  ],
+  [
+   "Go to {replacements} to edit metadata with regular expressions",
+   ""
+  ],
+  [
+   "Replacements",
+   ""
+  ],
+  [
+   "Edit music metadata with useful presets.",
+   ""
+  ],
+  [
+   "More ways to edit metadata are coming soon, see the <a {roadmap_attributes}>project roadmap</a> for details.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::MetadataReplacementDetailsPanel": [
+  [
+   "Title",
+   ""
+  ],
+  [
+   "Artist",
+   ""
+  ],
+  [
+   "Album",
+   ""
+  ],
+  [
+   "Album artist",
+   ""
+  ],
+  [
+   "Composer",
+   ""
+  ],
+  [
+   "Name",
+   ""
+  ],
+  [
+   "Description",
+   ""
+  ],
+  [
+   "Replacement type",
+   ""
+  ],
+  [
+   "Replace attributes of metadata that matches all patterns",
+   ""
+  ],
+  [
+   "Search and replace parts of metadata attributes",
+   ""
+  ],
+  [
+   "Replaces attributes of metadata that matches all patterns.",
+   ""
+  ],
+  [
+   "Searches and replaces parts of metadata attributes.",
+   ""
+  ],
+  [
+   "Match patterns",
+   ""
+  ],
+  [
+   "Search patterns",
+   ""
+  ],
+  [
+   "Replacements",
+   ""
+  ],
+  [
+   "Enter at least one search pattern to perform replacements.",
+   ""
+  ],
+  [
+   "Media players",
+   ""
+  ],
+  [
+   "Select",
+   ""
+  ],
+  [
+   "Search",
+   ""
+  ],
+  [
+   "Not found",
+   ""
+  ],
+  [
+   "You can restrict this edit to specific media players.",
+   ""
+  ],
+  [
+   "This edit is only applied to {player_name}.",
+   ""
+  ],
+  [
+   "Test",
+   ""
+  ],
+  [
+   "Example",
+   ""
+  ],
+  [
+   "Matches",
+   ""
+  ],
+  [
+   "Does not match",
+   ""
+  ],
+  [
+   "Result",
+   ""
+  ],
+  [
+   "Error: {error_message}",
+   ""
+  ],
+  [
+   "Miscellaneous",
+   ""
+  ],
+  [
+   "Show the field for the composer",
+   ""
+  ],
+  [
+   "Suggest this replacement as a preset",
+   ""
+  ],
+  [
+   "Submit",
+   ""
+  ],
+  [
+   "Delete this replacement",
+   ""
+  ],
+  [
+   "Delete",
+   ""
+  ],
+  [
+   "Are you sure?",
+   ""
+  ],
+  [
+   "Yes",
+   ""
+  ],
+  [
+   "No",
+   ""
+  ],
+  [
+   "Missing name",
+   ""
+  ],
+  [
+   "Enter a name for your replacement.",
+   ""
+  ],
+  [
+   "Missing match pattern",
+   ""
+  ],
+  [
+   "At least one match pattern is required.",
+   ""
+  ],
+  [
+   "Missing replacement",
+   ""
+  ],
+  [
+   "At least one replacement is required.",
+   ""
+  ],
+  [
+   "Invalid match pattern",
+   ""
+  ],
+  [
+   "One or more match patterns are invalid.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::MetadataReplacementLineEdit": [
+  [
+   "Replace with empty text",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::MetadataReplacementMatcherLineEdit": [
+  [
+   "Match empty text",
+   ""
+  ],
+  [
+   "Match case-sensitively",
+   ""
+  ],
+  [
+   "Match only the first occurrence",
+   ""
+  ],
+  [
+   "Regular expression",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::OverlayPopup": [
+  [
+   "OK",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::SaveContainerWidget": [
+  [
+   "You have unsaved changes",
+   ""
+  ],
+  [
+   "Reset",
+   ""
+  ],
+  [
+   "Save",
+   ""
+  ],
+  [
+   "OK",
+   ""
+  ],
+  [
+   "Please save your changes first or discard them.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingAccountSetupPanel": [
+  [
+   "Account successfully connected.",
+   ""
+  ],
+  [
+   "Next steps",
+   ""
+  ],
+  [
+   "Review the settings below, to see if they fit your needs.",
+   ""
+  ],
+  [
+   "Go to {players} to enable the media players you want to scrobble.",
+   ""
+  ],
+  [
+   "Players",
+   ""
+  ],
+  [
+   "Go to {configuration} to configure when a track is scrobbled.",
+   ""
+  ],
+  [
+   "Configuration",
+   ""
+  ],
+  [
+   "Go to {artists} to control how artists are scrobbled.",
+   ""
+  ],
+  [
+   "Artists",
+   ""
+  ],
+  [
+   "Go to {edits} to edit scrobbled music metadata in various ways.",
+   ""
+  ],
+  [
+   "Edits",
+   ""
+  ],
+  [
+   "Initial setup",
+   ""
+  ],
+  [
+   "Please review the following settings, as the defaults might not suit everyone's needs.",
+   ""
+  ],
+  [
+   "Artist scrobbling",
+   ""
+  ],
+  [
+   "Scrobble all artists",
+   ""
+  ],
+  [
+   "recommended",
+   ""
+  ],
+  [
+   "Scrobble only the primary artist",
+   ""
+  ],
+  [
+   "Note that certain media players may not report every artist and that some platforms are limited in their ability to process multiple scrobble artists.",
+   ""
+  ],
+  [
+   "Minimum track duration",
+   ""
+  ],
+  [
+   "Duration",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingAccountsBuyLicensePage": [
+  [
+   "Your license has expired.",
+   ""
+  ],
+  [
+   "A new license is required to continue scrobbling.",
+   ""
+  ],
+  [
+   "Your free trial has ended.",
+   ""
+  ],
+  [
+   "A license is required to continue scrobbling.",
+   ""
+  ],
+  [
+   "Buy license",
+   ""
+  ],
+  [
+   "Back",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingAccountsFreeTrialPage": [
+  [
+   "Start your <span {attributes}>{duration}-day free trial</span> to evaluate all scrobbling features. After the evaluation period a license is required to continue scrobbling.",
+   ""
+  ],
+  [
+   "Start your <span {attributes}>free trial</span> to evaluate all scrobbling features. After the evaluation period, a license is required to continue scrobbling.",
+   ""
+  ],
+  [
+   "Start free trial",
+   ""
+  ],
+  [
+   "By continuing you agree to the <a {terms_attributes}>Terms</a> and <a {privacy_attributes}>Privacy Policy</a>.",
+   ""
+  ],
+  [
+   "Back",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingAccountsPanel": [
+  [
+   "Accounts",
+   ""
+  ],
+  [
+   "Allow storing credentials in plain-text, if necessary",
+   ""
+  ],
+  [
+   "Confirm",
+   ""
+  ],
+  [
+   "Credentials are only stored in plain-text, if storing them in the system keychain fails. You'll see a warning icon then. Are you sure you want to disable this behaviour? If there is an error with the system keychain, you might not be able to log in.",
+   ""
+  ],
+  [
+   "Yes",
+   ""
+  ],
+  [
+   "No",
+   ""
+  ],
+  [
+   "Username and password",
+   ""
+  ],
+  [
+   "Browser login",
+   ""
+  ],
+  [
+   "Account is connected and ready.",
+   ""
+  ],
+  [
+   "Credentials are unavailable. Try logging back in.",
+   ""
+  ],
+  [
+   "This account is logged out. Log back in to use it.",
+   ""
+  ],
+  [
+   "Select a login method",
+   ""
+  ],
+  [
+   "Alternative login methods",
+   ""
+  ],
+  [
+   "Loading\u2026",
+   ""
+  ],
+  [
+   "Enter your login details",
+   ""
+  ],
+  [
+   "Account {account_id_number}",
+   ""
+  ],
+  [
+   "The account credentials are stored in your keychain.",
+   ""
+  ],
+  [
+   "The account credentials are stored in plain-text.",
+   ""
+  ],
+  [
+   "Log out",
+   ""
+  ],
+  [
+   "Log in",
+   ""
+  ],
+  [
+   "Remove",
+   ""
+  ],
+  [
+   "You haven't connected any accounts yet.",
+   ""
+  ],
+  [
+   "You can currently only connect one account. Support for multiple accounts and more services is coming soon.",
+   ""
+  ],
+  [
+   "Connect an account",
+   ""
+  ],
+  [
+   "Connect another account",
+   ""
+  ],
+  [
+   "Reconnect account",
+   ""
+  ],
+  [
+   "Connect account",
+   ""
+  ],
+  [
+   "Back",
+   ""
+  ],
+  [
+   "Username",
+   ""
+  ],
+  [
+   "Password",
+   ""
+  ],
+  [
+   "Your password is never stored and is only transmitted to authenticate you.",
+   ""
+  ],
+  [
+   "Log in",
+   ""
+  ],
+  [
+   "Continue",
+   ""
+  ],
+  [
+   "Authorize access to your account via the link that opened in your browser. Then click \"{continue_text}\" to complete.",
+   ""
+  ],
+  [
+   "If the link did not open, you can open it manually:",
+   ""
+  ],
+  [
+   "An error occured: {error_text}",
+   ""
+  ],
+  [
+   "Close",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingConfigurationPanel": [
+  [
+   "Configuration",
+   ""
+  ],
+  [
+   "Configure when and how tracks you listen to are scrobbled.",
+   ""
+  ],
+  [
+   "Minimum required playback time",
+   ""
+  ],
+  [
+   "Percentage",
+   ""
+  ],
+  [
+   "Duration",
+   ""
+  ],
+  [
+   "Tracks are scrobbled at the first threshold, whichever is reached earlier.",
+   ""
+  ],
+  [
+   "Minimum track duration",
+   ""
+  ],
+  [
+   "Tracks with a shorter duration will not be scrobbled.",
+   ""
+  ],
+  [
+   "When to scrobble",
+   ""
+  ],
+  [
+   "As soon as the required playback time is reached",
+   ""
+  ],
+  [
+   "When the track's playback ends",
+   ""
+  ],
+  [
+   "Rewinding a track to the beginning also counts as the end of the track's playback.",
+   ""
+  ],
+  [
+   "Send \"Now Playing\" information when you start listening",
+   ""
+  ],
+  [
+   "Allow others to see what you're currently listening to on your profile.",
+   ""
+  ],
+  [
+   "When the track duration is unknown",
+   ""
+  ],
+  [
+   "Some media players do not report the track duration. In those cases the above thresholds are ignored and the following settings apply instead. Tracks with an unknown duration are always scrobbled at the end of their playback or after being rewinded to the beginning.",
+   ""
+  ],
+  [
+   "Allow multiple scrobbles",
+   ""
+  ],
+  [
+   "Whether to allow a track with an unknown duration to be scrobbled again when being rewinded to the beginning or when being played on repeat. Note that rewinding early in the track can lead to a scrobble then.",
+   ""
+  ],
+  [
+   "Minimum playback time",
+   ""
+  ],
+  [
+   "Tracks with an unknown duration need to play for at least the specified time.",
+   ""
+  ],
+  [
+   "Advanced configuration",
+   ""
+  ],
+  [
+   "Only change these settings, if you know what you're doing.",
+   ""
+  ],
+  [
+   "Playback time recording",
+   ""
+  ],
+  [
+   "Strict &ndash; Already played sections are not recorded again",
+   ""
+  ],
+  [
+   "Lax &ndash; Played sections are recorded multiple times, when played again",
+   ""
+  ],
+  [
+   "The \"Strict\" option prevents a track from being scrobbled earlier, when e.g. rewinding the track or when playing a section of the track again.",
+   ""
+  ],
+  [
+   "Minimum rewind duration",
+   ""
+  ],
+  [
+   "When a track is rewinded, it needs to be rewinded by at least this much in order to be scrobbled. Note that a track always needs to be rewinded by at least the minimum required playback time.",
+   ""
+  ],
+  [
+   "Error tolerance (in seconds)",
+   ""
+  ],
+  [
+   "This value leaves some room for error during tracking. Increasing it can help e.g., when a slider above is at 100% and tracks are occassionally not being scrobbled. You should generally not need to increase this value.",
+   ""
+  ],
+  [
+   "Which track to send \"Now Playing\" information for",
+   ""
+  ],
+  [
+   "The track that was most recently interacted with",
+   ""
+  ],
+  [
+   "The track that has been playing the longest",
+   ""
+  ],
+  [
+   "This setting is only relevant when there are multiple media players playing music at the same time and one of the played tracks has to be chosen.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingInteraction": [
+  [
+   "No account is connected",
+   ""
+  ],
+  [
+   "A license is required",
+   ""
+  ],
+  [
+   "Connect an account first before configuring scrobbling.",
+   ""
+  ],
+  [
+   "You need to connect an account for your configuration changes to take effect.",
+   ""
+  ],
+  [
+   "A valid license is required to scrobble.",
+   ""
+  ],
+  [
+   "Your free trial has ended. Buy a license to continue scrobbling.",
+   ""
+  ],
+  [
+   "Your license has expired. Buy a new license to continue scrobbling.",
+   ""
+  ],
+  [
+   "Connect account",
+   ""
+  ],
+  [
+   "Buy license",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingIntroPanel": [
+  [
+   "Scrobbling",
+   ""
+  ],
+  [
+   "Scrobbling",
+   ""
+  ],
+  [
+   "Scrobbling is the process of keeping a record of your music listening history on a platform like {lastfm_brand}. It's useful for statistics, music recommendations and finding overlaps in your music taste with other people.",
+   ""
+  ],
+  [
+   "Go to {accounts} to connect your {lastfm_brand} account",
+   ""
+  ],
+  [
+   "Accounts",
+   ""
+  ],
+  [
+   "Go to {players} to enable the media players you want to scrobble",
+   ""
+  ],
+  [
+   "Players",
+   ""
+  ],
+  [
+   "Go to {configuration} to configure when a track is scrobbled",
+   ""
+  ],
+  [
+   "Configuration",
+   ""
+  ],
+  [
+   "Go to {artists} to control how artists are scrobbled",
+   ""
+  ],
+  [
+   "Artists",
+   ""
+  ],
+  [
+   "Go to {edits} to edit scrobbled music metadata in various ways",
+   ""
+  ],
+  [
+   "Metadata",
+   ""
+  ],
+  [
+   "More features and support for more platforms like {listenbrainz_brand} and {librefm_brand} is coming soon! Have a look at the <a {roadmap_attributes}>project roadmap</a>.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingLicenseInfoCard": [
+  [
+   "Owner",
+   ""
+  ],
+  [
+   "ID",
+   ""
+  ],
+  [
+   "Purchase date",
+   ""
+  ],
+  [
+   "Expiry date",
+   ""
+  ],
+  [
+   "Lifetime License",
+   ""
+  ],
+  [
+   "Standard License",
+   ""
+  ],
+  [
+   "Free Trial License",
+   ""
+  ],
+  [
+   "Expired",
+   ""
+  ],
+  [
+   "Never expires",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingLicensePanel": [
+  [
+   "License",
+   ""
+  ],
+  [
+   "Terms",
+   ""
+  ],
+  [
+   "Privacy Policy",
+   ""
+  ],
+  [
+   "Contact",
+   ""
+  ],
+  [
+   "Scrobbling requires a valid license or an active free trial.",
+   ""
+  ],
+  [
+   "You can import your license by dragging the license file into this window or by opening the file selector via the button below. Before buying a license you have the option to try all features by starting a free trial.",
+   ""
+  ],
+  [
+   "Import your license file",
+   ""
+  ],
+  [
+   "Import",
+   ""
+  ],
+  [
+   "Get a test license to try all features",
+   ""
+  ],
+  [
+   "Start free trial",
+   ""
+  ],
+  [
+   "Buy a license",
+   ""
+  ],
+  [
+   "Buy license",
+   ""
+  ],
+  [
+   "Import a different license",
+   ""
+  ],
+  [
+   "Show the license file in Finder",
+   ""
+  ],
+  [
+   "Show the license file in File Explorer",
+   ""
+  ],
+  [
+   "Show the license file in the file browser",
+   ""
+  ],
+  [
+   "Show",
+   ""
+  ],
+  [
+   "Remove the license and delete it",
+   ""
+  ],
+  [
+   "Remove",
+   ""
+  ],
+  [
+   "Make sure you have a copy of your license file before removing!",
+   ""
+  ],
+  [
+   "End free trial and log out all accounts",
+   ""
+  ],
+  [
+   "End free trial",
+   ""
+  ],
+  [
+   "Instructions",
+   ""
+  ],
+  [
+   "Go to the page that opened in your browser. If it did not open automatically, you can click this link to open it manually: {url}",
+   ""
+  ],
+  [
+   "Choose a license to buy and complete the purchase.",
+   ""
+  ],
+  [
+   "Download the license file from the confirmation e-mail.",
+   ""
+  ],
+  [
+   "Import your license by dragging the license file into this window or by using the file selector. Make sure to keep a copy of your license file in a safe place. That's it!",
+   ""
+  ],
+  [
+   "Drag your license file here to import it.",
+   ""
+  ],
+  [
+   "Open file selector",
+   ""
+  ],
+  [
+   "Buy a license",
+   ""
+  ],
+  [
+   "Select your license file",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingMetadataPanel": [
+  [
+   "Artists",
+   ""
+  ],
+  [
+   "Control whether you want to scrobble all artists or only the primary artist. Note that certain media players may not report every artist and that some platforms are limited in their ability to process multiple scrobbled artists.",
+   ""
+  ],
+  [
+   "Track artists",
+   ""
+  ],
+  [
+   "Scrobble all artists",
+   ""
+  ],
+  [
+   "Scrobble only the primary artist",
+   ""
+  ],
+  [
+   "Album artists",
+   ""
+  ],
+  [
+   "Use the same setting as for track artists",
+   ""
+  ],
+  [
+   "Scrobble all album artists",
+   ""
+  ],
+  [
+   "Scrobble only the primary album artist",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingPlayerWidget": [
+  [
+   "Disable",
+   ""
+  ],
+  [
+   "Enable",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingPlayersPanel": [
+  [
+   "You need to connect an account before you can scrobble music from this media player.",
+   ""
+  ],
+  [
+   "Enabled media players",
+   ""
+  ],
+  [
+   "Available media players",
+   ""
+  ],
+  [
+   "Choose which media players to scrobble by clicking on \"{enable_button}\". Tracks are only scrobbled from media players that you enable explicitly.",
+   ""
+  ],
+  [
+   "Enable",
+   ""
+  ],
+  [
+   "No media players detected. Play some music, then return here.",
+   ""
+  ],
+  [
+   "No other media players detected. Play some music, then return here.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::ScrobblingPreviewPanel": [
+  [
+   "Scrobbling",
+   ""
+  ],
+  [
+   "Scrobbling is the process of keeping a record of your music listening history on a platform like {lastfm_brand}. It's useful for statistics, music recommendations and finding overlaps in your music taste with other people.",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::TinyConfirmationButton": [
+  [
+   "Are you sure?",
+   ""
+  ],
+  [
+   "Yes",
+   ""
+  ],
+  [
+   "No",
+   ""
+  ]
+ ],
+ "music_presence::qt_components::WelcomePanel": [
+  [
+   "Show this welcome page when opening the settings",
+   ""
+  ],
+  [
+   "Welcome to {app_name}",
+   ""
+  ],
+  [
+   "{app_name} is a tool to broadcast your music listening activity to other platforms. Continue reading to get an introduction to all features of the app and how to use them.",
+   ""
+  ]
+ ]
+}
