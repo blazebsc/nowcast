@@ -453,7 +453,8 @@ private:
             else if (*field == 2 && wire == 2) client_id = QString::fromUtf8(r.read_len());
             else if (*field == 3 && wire == 2) secret = r.read_len();
             else if (*field == 4 && wire == 2) {
-                pb::Reader c(r.read_len());
+                const QByteArray constraints_body = r.read_len();
+                pb::Reader c(constraints_body);
                 while (c.ok && !c.at_end()) {
                     int w2 = 0;
                     const auto f2 = c.tag(w2);

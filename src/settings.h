@@ -10,7 +10,7 @@
 #include <QFile>
 #include <QDir>
 #include <QStandardPaths>
-#include <QTemporaryFile>
+#include <QSaveFile>
 #include <QLoggingCategory>
 #include <QUrl>
 #include <QDateTime>
@@ -64,16 +64,11 @@ public:
     }
 
     bool save() const {
-        // Atomic replace in the same directory. QFile::remove() must not be
-        // short-circuited: on a fresh profile the file does not exist yet and
-        // its false return used to abort the rename (settings were never saved).
-        QTemporaryFile tmp(config_path() + ".tmpXXXXXX");
-        if (!tmp.open()) return false;
-        tmp.write(QJsonDocument(root).toJson());
-        if (!tmp.flush()) return false;
-        tmp.close();
-        QFile::remove(config_path());
-        return QFile::rename(tmp.fileName(), config_path());
+        // Atomic write that works on Linux, macOS and Windows.
+        QSaveFile f(config_path());
+        if (!f.open(QIODevice::WriteOnly)) return false;
+        f.write(QJsonDocument(root).toJson());
+        return f.commit();
     }
 
     QJsonObject sub(const QString& key) const { return root.value(key).toObject(); }
