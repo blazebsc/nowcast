@@ -202,6 +202,8 @@ struct MacObserverImpl {
     }
 };
 
+struct SystemMediaObserver::Impl : MacObserverImpl {};
+
 SystemMediaObserver::SystemMediaObserver(QObject* parent)
     : QObject(parent), impl_(std::make_unique<Impl>()) {
     impl_->q = this;

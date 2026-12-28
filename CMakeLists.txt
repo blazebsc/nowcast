@@ -75,7 +75,11 @@ if(WIN32)
 endif()
 
 target_include_directories(nowcast PRIVATE src ${DISCORD_RPC_DIR}/include thirdparty/cpp-httplib)
-target_compile_options(nowcast PRIVATE -Wall -Wextra)
+if(MSVC)
+    target_compile_options(nowcast PRIVATE /W4)
+else()
+    target_compile_options(nowcast PRIVATE -Wall -Wextra)
+endif()
 target_sources(nowcast PRIVATE assets/icons.qrc assets/i18n.qrc)
 
 # ---- install / packaging ---------------------------------------------------
@@ -117,7 +121,11 @@ add_executable(nowcast_tests
 )
 target_link_libraries(nowcast_tests PRIVATE Qt6::Core Qt6::Network Qt6::WebSockets)
 target_include_directories(nowcast_tests PRIVATE src)
-target_compile_options(nowcast_tests PRIVATE -Wall -Wextra)
+if(MSVC)
+    target_compile_options(nowcast_tests PRIVATE /W4)
+else()
+    target_compile_options(nowcast_tests PRIVATE -Wall -Wextra)
+endif()
 add_test(NAME core COMMAND nowcast_tests)
 
 # MPRIS end-to-end tests: fake player + headless app + local API status check
