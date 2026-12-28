@@ -3,7 +3,7 @@
 // Selected by system_media_observer.h on macOS; implemented in
 // media_observer_mac.mm.
 #pragma once
-#if defined(Q_OS_MACOS)
+// Included via system_media_observer.h on macOS only.
 
 #include "media.h"
 
@@ -40,4 +40,3 @@ private:
 
 } // namespace media
 
-#endif // Q_OS_MACOS

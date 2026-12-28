@@ -2,7 +2,7 @@
 // Media Transport Controls sessions (WinRT). Selected by
 // system_media_observer.h on Windows.
 #pragma once
-#if defined(Q_OS_WIN)
+// Included via system_media_observer.h on Windows only.
 
 #include "media.h"
 
@@ -185,4 +185,3 @@ private:
 
 } // namespace media
 
-#endif // Q_OS_WIN
