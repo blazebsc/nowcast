@@ -118,14 +118,21 @@ jobs:
           cp build/nowcast.exe "dist/${NAME}/"
           cp README.md LICENSE "dist/${NAME}/"
           windeployqt --release --no-translations --dir "dist/${NAME}" "dist/${NAME}/nowcast.exe"
-          (cd dist && 7z a -tzip "${NAME}.zip" "${NAME}")
+          (cd dist && 7z a -tzip "${NAME}-portable.zip" "${NAME}")
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then
+            choco install innosetup -y --no-progress
+          fi
+          "$ISCC" "/DMyAppVersion=${VERSION}" packaging/windows/nowcast.iss
           ls -la dist
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist/*.zip
+          path: |
+            dist/*-portable.zip
+            dist/*-setup.exe
           if-no-files-found: error
 
   macos:

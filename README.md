@@ -16,7 +16,7 @@ window, and keeps its listening statistics on your own machine.
 | Platform | Media source | Release downloads |
 |---|---|---|
 | Linux | MPRIS over D-Bus | `.tar.gz`, `.deb`, `.rpm`, `.AppImage` |
-| Windows 10/11 | SMTC (System Media Transport Controls, WinRT) | `.zip` with Qt DLLs |
+| Windows 10/11 | SMTC (System Media Transport Controls, WinRT) | installer `.exe`, or portable `.zip` with Qt DLLs |
 | macOS 11+ | MediaRemote (private framework, loaded at runtime) | `.dmg` |
 
 Transport buttons (Previous, Play/Pause, Next) use the same native interface.
