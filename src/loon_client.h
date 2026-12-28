@@ -289,13 +289,18 @@ private:
             if (socket_) hello_timer_.start(10000);
         });
         connect(socket_, &QWebSocket::disconnected, this, &LoonClient::drop_connection);
-        connect(socket_, &QWebSocket::errorOccurred, this,
-                [this](QAbstractSocket::SocketError) {
-                    if (!socket_) return;
-                    qCDebug(logLoon) << "loon: error" << socket_->errorString();
-                    if (socket_->state() == QAbstractSocket::UnconnectedState)
-                        drop_connection();
-                });
+        auto on_error = [this](QAbstractSocket::SocketError) {
+            if (!socket_) return;
+            qCDebug(logLoon) << "loon: error" << socket_->errorString();
+            if (socket_->state() == QAbstractSocket::UnconnectedState)
+                drop_connection();
+        };
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+        connect(socket_, &QWebSocket::errorOccurred, this, on_error);
+#else
+        connect(socket_, QOverload<QAbstractSocket::SocketError>::of(&QWebSocket::error),
+                this, on_error);
+#endif
         connect(socket_, &QWebSocket::binaryMessageReceived,
                 this, &LoonClient::on_binary_message);
         connect(socket_, &QWebSocket::textMessageReceived, this, [this](const QString&) {

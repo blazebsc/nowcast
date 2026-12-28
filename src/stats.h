@@ -72,7 +72,7 @@ public:
         if (last.track_key == track_key && last.playing && m.playing) {
             const qint64 delta = now_ms - last.wall_ms;
             if (delta > 0 && delta <= kMaxTickMs)
-                accumulate(player, m, track_key, delta);
+                accumulate(player, m, delta);
         }
         // New track on this player: restart the per-track accumulator; the
         // play is counted once the new track crosses the threshold.
@@ -215,8 +215,7 @@ private:
         return nullptr;
     }
 
-    void accumulate(const media::PlayerInfo& player, const media::Media& m,
-                    const QString& track_key, qint64 delta) {
+    void accumulate(const media::PlayerInfo& player, const media::Media& m, qint64 delta) {
         if (m.title.isEmpty()) return;
         total_ms_ += delta;
         days_[QDate::currentDate().toString(Qt::ISODate)] += delta;
