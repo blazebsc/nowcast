@@ -28,7 +28,13 @@ app's bundle identifier (`mac_mediaremote` / `mac_bundle`).
 
 - Watches every media player on the system, including players that start or
   stop while the app is running. Positions are extrapolated between updates
-  and seeks are detected.
+  and seeks are detected, also while paused. Property updates sent only as
+  `invalidated` are re-read, and `playerctld` mirrors are ignored so the real
+  player is always the one shown.
+- Each running player instance is tracked separately (two browsers, two mpv
+  windows), and known players resolve to their canonical id (`chromium` with
+  identity Riff becomes player `riff`), so icons, enable switches and custom
+  names follow the actual player.
 - Publishes through the `ungive/discord-rpc` fork, so several Discord clients
   are covered at once. The activity uses Discord's LISTENING type.
 - Shows the album cover from the music APIs and links it to the album or song

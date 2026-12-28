@@ -34,6 +34,7 @@
 #include <QJsonObject>
 #include <QTimer>
 #include <QHash>
+#include <QSet>
 #include <QLoggingCategory>
 
 Q_DECLARE_LOGGING_CATEGORY(logApp)
@@ -215,20 +216,27 @@ private slots:
     void on_media_updated(const media::PlayerInfo& player, const media::Media& media) {
         if (!player.enabled) return;
         media::PlayerInfo stored = player;
+        stored.service_id = player.id;
         media::Media stored_media = media;
         if (players_db_ && players_db_->loaded()) {
             if (const auto wk = players_db_->lookup(player.id, player.name,
                                                     player.desktop_entry, media.url)) {
-                // well-known display name (also renames browser tabs to the
-                // web player, e.g. Firefox playing youtube.com -> "YouTube")
+                // canonical id/name from the database. For browser tabs this
+                // renames the service (firefox) to the site (youtube), for
+                // embedded players it maps chromium -> riff, etc.
+                stored.id = wk->id;
                 stored.name = wk->name;
+                stored_media.player_id = wk->id;
                 stored_media.player_name = wk->name;
             }
         }
-        stored.enabled = settings_->player_enabled(player.id);
-        last_media_[player.id] = {stored, stored_media};
-        if (stats_) stats_->on_media(player, media);
-        last_update_ms_[player.id] = QDateTime::currentMSecsSinceEpoch();
+        stored.enabled = settings_->player_enabled(stored.id);
+        // key per running instance, so two players of the same kind do not
+        // overwrite each other
+        const QString key = player.bus_name.isEmpty() ? stored.id : player.bus_name;
+        last_media_[key] = {stored, stored_media};
+        if (stats_) stats_->on_media(stored, stored_media);
+        last_update_ms_[key] = QDateTime::currentMSecsSinceEpoch();
         pick_and_publish();
     }
 
@@ -252,9 +260,9 @@ private slots:
         (void)last_read_id;
     }
 
-    void on_player_gone(const QString& player_id) {
-        last_media_.remove(player_id);
-        last_update_ms_.remove(player_id);
+    void on_player_gone(const QString& player_key) {
+        last_media_.remove(player_key);
+        last_update_ms_.remove(player_key);
         pick_and_publish();
     }
 
@@ -265,10 +273,14 @@ private slots:
             for (auto it = last_media_.begin(); it != last_media_.end(); ++it) {
                 media::PlayerInfo& info = it.value().first;
                 media::Media& media = it.value().second;
-                if (const auto wk = players_db_->lookup(info.id, info.name, info.desktop_entry,
-                                                        media.url)) {
+                if (const auto wk = players_db_->lookup(
+                        info.service_id.isEmpty() ? info.id : info.service_id,
+                        info.name, info.desktop_entry, media.url)) {
+                    info.id = wk->id;
                     info.name = wk->name;
+                    media.player_id = wk->id;
                     media.player_name = wk->name;
+                    info.enabled = settings_->player_enabled(info.id);
                 }
             }
         }
@@ -284,8 +296,12 @@ private slots:
     }
 
     bool control_player(const QString& method) {
-        if (last_published_.player.id.isEmpty() || !observer_) return false;
-        return observer_->send_player_command(last_published_.player.id, method);
+        if (!observer_) return false;
+        const media::PlayerInfo& p = last_published_.player;
+        const QString ref = !p.bus_name.isEmpty() ? p.bus_name
+            : (!p.service_id.isEmpty() ? p.service_id : p.id);
+        if (ref.isEmpty()) return false;
+        return observer_->send_player_command(ref, method);
     }
 
     void on_settings_changed() {
@@ -595,11 +611,11 @@ private:
         // never shadows a valid one
         const media::Media* best = nullptr;
         const media::PlayerInfo* best_player = nullptr;
-        const QString* best_key = nullptr;
+        QString best_id;
         qint64 best_time = -1;
         for (auto it = last_media_.begin(); it != last_media_.end(); ++it) {
             media::PlayerInfo info = it.value().first;
-            info.enabled = settings_->player_enabled(it.key());
+            info.enabled = settings_->player_enabled(info.id);
             const media::Media& m = it.value().second;
             if (m.is_empty() || !info.enabled) continue;
             pipeline::PipelineMedia candidate{info, m, {}};
@@ -611,7 +627,7 @@ private:
             if (better) {
                 best = &m;
                 best_player = &it.value().first;
-                best_key = &it.key();
+                best_id = info.id;
                 best_time = t;
             }
         }
@@ -621,7 +637,7 @@ private:
             return;
         }
         media::PlayerInfo info = *best_player;
-        info.enabled = settings_->player_enabled(*best_key);
+        info.enabled = settings_->player_enabled(best_id);
         pipeline_->on_media_updated(info, *best);
     }
 
@@ -664,8 +680,11 @@ private:
     void save_players_menu() {
         auto* menu = tray_->players_menu();
         menu->clear();
+        QSet<QString> seen;
         for (auto it = last_media_.begin(); it != last_media_.end(); ++it) {
             const media::PlayerInfo& pi = it.value().first;
+            if (seen.contains(pi.id)) continue;   // one entry per player id
+            seen.insert(pi.id);
             const QString custom = settings_->player_display_name(pi.id);
             auto* action = menu->addAction(custom.isEmpty() ? pi.name : custom);
             if (players_db_) {
@@ -674,8 +693,9 @@ private:
             }
             action->setCheckable(true);
             action->setChecked(settings_->player_enabled(pi.id));
-            connect(action, &QAction::toggled, this, [this, pi](bool on) {
-                settings_->set_player_enabled(pi.id, on);
+            const QString pid = pi.id;
+            connect(action, &QAction::toggled, this, [this, pid](bool on) {
+                settings_->set_player_enabled(pid, on);
                 settings_->save();
                 pick_and_publish();
             });

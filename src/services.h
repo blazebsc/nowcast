@@ -195,6 +195,17 @@ public:
                 }
             }
         }
+        if (!best) {
+            // subdomains such as m.youtube.com fall back to the parent domain
+            for (const auto& p : players_) {
+                for (const QString& d : p.domains) {
+                    if (host.endsWith('.' + d) && d.size() > best_len) {
+                        best = &p;
+                        best_len = d.size();
+                    }
+                }
+            }
+        }
         if (best) return *best;
         return std::nullopt;
     }

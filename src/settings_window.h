@@ -29,6 +29,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QSet>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -963,10 +964,13 @@ private:
                    || name.contains(filter, Qt::CaseInsensitive);
         };
         int shown = 0;
+        QSet<QString> seen;
         for (auto it = last_players_.begin(); it != last_players_.end(); ++it) {
-            const QString id = it.key();
             const media::PlayerInfo info = it.value().first;
             const media::Media& m = it.value().second;
+            const QString id = info.id.isEmpty() ? it.key() : info.id;
+            if (seen.contains(id)) continue;
+            seen.insert(id);
             const QString name = info.name.isEmpty() ? id : info.name;
             if (!matches(id, name)) continue;
             ++shown;

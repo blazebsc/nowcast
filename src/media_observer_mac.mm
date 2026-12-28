@@ -147,6 +147,8 @@ struct MacObserverImpl {
         }
         PlayerInfo info;
         info.id = id;
+        info.service_id = id;
+        info.bus_name = id;
         info.name = name;
         info.enabled = true;
         st.info = info;

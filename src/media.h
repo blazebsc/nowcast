@@ -35,9 +35,10 @@ struct Media {
 
 // Identifies a media player source (MPRIS bus name)
 struct PlayerInfo {
-    QString bus_name;      // full: org.mpris.MediaPlayer2.spotify.instance123
-    QString id;            // preprocessed MPRIS id (per media-players spec), e.g. "spotify"
-    QString name;          // Identity, e.g. "Spotify"
+    QString bus_name;      // full bus name / platform session key (unique per instance)
+    QString id;            // canonical player id ("spotify", "riff", "youtube") or raw service id
+    QString service_id;    // raw backend id before player-database resolution ("chromium", "firefox")
+    QString name;          // display name ("Spotify", "Riff", ...)
     QString desktop_entry; // DesktopEntry property (identity-qualified matching)
     bool enabled = true;
 };

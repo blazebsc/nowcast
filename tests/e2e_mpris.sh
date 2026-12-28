@@ -15,9 +15,11 @@ SRC="$2"
 TMP=$(mktemp -d /tmp/mp-e2e.XXXXXX)
 FP=""
 APP=""
+GHOST=""
 cleanup() {
     [ -n "$APP" ] && kill "$APP" 2>/dev/null || true
     [ -n "$FP" ] && kill "$FP" 2>/dev/null || true
+    [ -n "$GHOST" ] && kill "$GHOST" 2>/dev/null || true
     wait 2>/dev/null || true
     rm -rf "$TMP"
 }
@@ -33,6 +35,13 @@ python3 "$SRC/tools/fake_mpris_player.py" \
     --album "Dance Monkey - Single" --cycle-seconds 600 \
     >"$TMP/fake.log" 2>&1 &
 FP=$!
+# playerctld is an aggregator that mirrors other players; it must be ignored
+python3 "$SRC/tools/fake_mpris_player.py" \
+    --bus-suffix playerctld --identity "Ghost" \
+    --title "Ghost Track" --artist "Nobody" \
+    --album "Ghost Album" --cycle-seconds 600 \
+    >"$TMP/ghost.log" 2>&1 &
+GHOST=$!
 sleep 1
 
 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 "$BIN" >"$TMP/app.log" 2>&1 &

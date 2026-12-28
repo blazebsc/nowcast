@@ -475,6 +475,8 @@ static void test_players(TempRoot& root) {
         CHECK(ytm && ytm->id == "youtube-music");
         const auto sc = wdb.lookup_url("https://soundcloud.com/someone/track");
         CHECK(sc && sc->id == "soundcloud");
+        const auto mm = wdb.lookup_url("https://m.youtube.com/watch?v=caolKcI53xg");
+        CHECK(mm && mm->id == "youtube");
         // MPRIS match still wins over the URL
         const auto riff = wdb.lookup("chromium", "Riff", "", "https://www.youtube.com/watch?v=x");
         CHECK(riff && riff->id == "riff");

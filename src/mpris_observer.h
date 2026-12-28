@@ -50,9 +50,11 @@ public:
     }
 
     // MPRIS transport control: PlayPause / Next / Previous / Play / Pause / Stop
-    bool send_player_command(const QString& player_id, const QString& method) {
+    bool send_player_command(const QString& player_ref, const QString& method) {
         for (auto it = players_.begin(); it != players_.end(); ++it) {
-            if (it.value().info.id != player_id) continue;
+            const PlayerInfo& info = it.value().info;
+            if (info.bus_name != player_ref && info.id != player_ref
+                && info.service_id != player_ref) continue;
             QDBusMessage msg = QDBusMessage::createMethodCall(
                 it.value().info.bus_name, "/org/mpris/MediaPlayer2",
                 "org.mpris.MediaPlayer2.Player", method);
@@ -86,10 +88,33 @@ private slots:
         const QString owner = msg.service();
         if (msg.arguments().size() < 2) return;
         const QString iface = msg.arguments().at(0).toString();
-        const QVariantMap changed = qdbus_cast<QVariantMap>(msg.arguments().at(1));
+        QVariantMap changed = qdbus_cast<QVariantMap>(msg.arguments().at(1));
+        const QStringList invalidated = msg.arguments().size() >= 3
+            ? msg.arguments().at(2).toStringList() : QStringList();
         auto it = players_.find(owner);
         if (it == players_.end()) return;
+        if (iface == u"org.mpris.MediaPlayer2") {
+            if (changed.contains("Identity") || invalidated.contains("Identity")) {
+                const QVariant identity = get_property(
+                    it.value().info.bus_name, "org.mpris.MediaPlayer2", "Identity");
+                if (identity.isValid() && !identity.toString().isEmpty()) {
+                    it.value().info.name = identity.toString();
+                    emit_media(it.value());
+                }
+            }
+            return;
+        }
         if (iface == u"org.mpris.MediaPlayer2.Player") {
+            // Some players only list changed properties in `invalidated`.
+            auto fetch = [&](const char* prop) {
+                const QVariant v = get_property(it.value().info.bus_name,
+                    "org.mpris.MediaPlayer2.Player", QString::fromLatin1(prop));
+                if (v.isValid()) changed.insert(QString::fromLatin1(prop), v);
+            };
+            if (!changed.contains("Metadata") && invalidated.contains("Metadata")) fetch("Metadata");
+            if (!changed.contains("PlaybackStatus") && invalidated.contains("PlaybackStatus"))
+                fetch("PlaybackStatus");
+            if (!changed.contains("Rate") && invalidated.contains("Rate")) fetch("Rate");
             if (changed.contains("Metadata")) {
                 it.value().media = parse_metadata(it.value().info, changed.value("Metadata"));
                 it.value().has_media_state = true;
@@ -108,11 +133,13 @@ private slots:
 
     void poll_positions() {
         for (auto it = players_.begin(); it != players_.end(); ++it) {
-            if (!it.value().media.playing) continue;
+            // poll paused players too so seeks while paused are picked up
             const bool changed = refresh_position(it.value());
             if (changed) emit_media(it.value());
-            Media out = extrapolate(it.value().media);
-            emit progress_tick(it.value().info, out);
+            if (it.value().media.playing) {
+                Media out = extrapolate(it.value().media);
+                emit progress_tick(it.value().info, out);
+            }
         }
     }
 
@@ -148,11 +175,18 @@ private:
         p.owner = owner;
         p.info.bus_name = bus;
         p.info.id = preprocess_id(bus);
-        // Identity + DesktopEntry (media-players identity matchers)
+        // Identity + DesktopEntry (media-players identity matchers). Fall back
+        // to GetAll when a player does not answer single-property Get.
         QVariant identity = get_property(bus, "org.mpris.MediaPlayer2", "Identity");
-        p.info.name = identity.isValid() ? identity.toString() : p.info.id;
         QVariant desktop_entry = get_property(bus, "org.mpris.MediaPlayer2", "DesktopEntry");
+        if (!identity.isValid() || !desktop_entry.isValid()) {
+            const QVariantMap base = get_all(bus, "org.mpris.MediaPlayer2");
+            if (!identity.isValid()) identity = base.value("Identity");
+            if (!desktop_entry.isValid()) desktop_entry = base.value("DesktopEntry");
+        }
+        p.info.name = identity.isValid() ? identity.toString() : p.info.id;
         if (desktop_entry.isValid()) p.info.desktop_entry = desktop_entry.toString();
+        p.info.service_id = p.info.id;
         qCInfo(logMedia) << "MPRIS: Player" << p.info.name << "(" << bus << ") detected";
         // initial state
         QVariantMap initial = get_all(bus, "org.mpris.MediaPlayer2.Player");
@@ -175,7 +209,7 @@ private:
         QDBusConnection::sessionBus().disconnect(it->info.bus_name, "/org/mpris/MediaPlayer2",
             "org.freedesktop.DBus.Properties", "PropertiesChanged", this,
             SLOT(on_properties_changed(QDBusMessage)));
-        emit player_gone(it->info.id);
+        emit player_gone(it->info.bus_name.isEmpty() ? it->info.id : it->info.bus_name);
         players_.erase(it);
     }
 
@@ -184,11 +218,15 @@ private:
         if (!pos.isValid()) return false;
         qint64 us = pos.toLongLong();
         qint64 now = QDateTime::currentMSecsSinceEpoch();
-        if (!force && p.media.position_ms && p.media.playing) {
-            // ignore micro-jitter; catches seeks too (large diff vs extrapolation)
-            qint64 expected = *p.media.position_ms + (now - p.media.position_timestamp_ms) * p.media.rate;
-            if (qAbs(us / 1000 - expected) < 1500) {
-                return false; // no meaningful change, keep extrapolating
+        if (!force && p.media.position_ms) {
+            const qint64 actual = us / 1000;
+            if (p.media.playing) {
+                // ignore micro-jitter; catches seeks too (large diff vs extrapolation)
+                qint64 expected = *p.media.position_ms
+                    + (now - p.media.position_timestamp_ms) * p.media.rate;
+                if (qAbs(actual - expected) < 1500) return false;
+            } else if (qAbs(actual - *p.media.position_ms) < 500) {
+                return false;   // paused and unchanged
             }
         }
         p.media.position_ms = us / 1000;
@@ -206,9 +244,17 @@ private:
         if (!artists.isEmpty()) m.artist = artists.join(u", ");
         else m.artist = md.value("xesam:artist").toString();
         m.album = md.value("xesam:album").toString();
-        m.album_artist = md.value("xesam:albumArtist").toString();
+        const QVariant album_artist = md.value("xesam:albumArtist");
+        if (album_artist.typeId() == QMetaType::QStringList)
+            m.album_artist = album_artist.toStringList().join(u", ");
+        else
+            m.album_artist = album_artist.toString();
         m.art_url = md.value("mpris:artUrl").toString();
-        m.url = md.value("xesam:url").toString();
+        const QVariant url = md.value("xesam:url");
+        if (url.typeId() == QMetaType::QStringList)
+            m.url = url.toStringList().value(0);
+        else
+            m.url = url.toString();
         QVariant len = md.value("mpris:length");
         if (len.isValid()) m.length_ms = len.toLongLong() / 1000;
         return m;
@@ -233,7 +279,7 @@ private:
         QDBusMessage msg = QDBusMessage::createMethodCall(service, "/org/mpris/MediaPlayer2",
             "org.freedesktop.DBus.Properties", "Get");
         msg << iface << prop;
-        QDBusReply<QVariant> r = QDBusConnection::sessionBus().call(msg);
+        QDBusReply<QVariant> r = QDBusConnection::sessionBus().call(msg, QDBus::Block, 2000);
         return r.isValid() ? r.value() : QVariant();
     }
 
@@ -241,7 +287,7 @@ private:
         QDBusMessage msg = QDBusMessage::createMethodCall(service, "/org/mpris/MediaPlayer2",
             "org.freedesktop.DBus.Properties", "GetAll");
         msg << iface;
-        QDBusReply<QVariantMap> r = QDBusConnection::sessionBus().call(msg);
+        QDBusReply<QVariantMap> r = QDBusConnection::sessionBus().call(msg, QDBus::Block, 2000);
         return r.isValid() ? r.value() : QVariantMap();
     }
 

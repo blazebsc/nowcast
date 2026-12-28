@@ -129,6 +129,8 @@ private slots:
                     const bool is_new = st.info.id.isEmpty();
                     PlayerInfo info;
                     info.id = id;
+                    info.service_id = id;
+                    info.bus_name = id;
                     info.name = id;
                     info.enabled = true;
                     bool changed = is_new || st.media.title != m.title
