@@ -303,6 +303,14 @@ private:
     QElapsedTimer last_fetch_;
 };
 
+// URL of a labelled icon (e.g. "discord-small-image") for a well-known player.
+inline QString find_player_icon_url(const PlayersDatabase::WellKnownPlayer& player,
+                                    const QString& label) {
+    for (const auto& icon : player.icons)
+        if (icon.label == label) return icon.url;
+    return {};
+}
+
 // ---- NewsService (developer news + popups, like the original's NewsDialog) ----
 class NewsService : public QObject {
     Q_OBJECT

@@ -287,19 +287,37 @@ static void test_presence(TempRoot& root) {
 
     presence::FormattedPresence f = presence::format_presence(s, m, album, now);
     CHECK(f.listening);
-    CHECK_STR(f.details, "Song by Artist");
+    // original card defaults: title line, artist line, album line (no prefixes)
+    CHECK_STR(f.details, "Song");
     CHECK_STR(f.state, "Artist");
     CHECK_STR(f.status_display, "state");
     CHECK_STR(f.large_image, "https://cover");
     CHECK_STR(f.large_image_link, "https://album");
-    // default label line is the player name, not the album
-    CHECK_STR(f.large_image_text, "on Spotify");
-    s.set_image_text_type("album");
-    CHECK_STR(presence::format_presence(s, m, album, now).large_image_text, "on Album");
+    CHECK_STR(f.large_image_text, "Album");
+    CHECK_STR(f.small_image, "");
+    // small player badge with a Playing / Paused tooltip
+    presence::FormattedPresence badge =
+        presence::format_presence(s, m, album, now, "https://player-icon", "https://player-large");
+    CHECK_STR(badge.small_image, "https://player-icon");
+    CHECK_STR(badge.small_image_text, "Playing");
+    CHECK_STR(badge.large_image, "https://cover");
+    media::Media badge_paused = m;
+    badge_paused.playing = false;
+    CHECK_STR(presence::format_presence(s, badge_paused, album, now,
+                                        "https://player-icon").small_image_text, "Paused");
+    // player large image is the fallback when there is no cover art
+    CHECK_STR(presence::format_presence(s, m, std::nullopt, now, {},
+                                        "https://player-large").large_image,
+              "https://player-large");
+    // label line options, with and without a prefix
+    s.set_image_text_type("player");
+    CHECK_STR(presence::format_presence(s, m, album, now).large_image_text, "Spotify");
+    s.set_album_prefix("on");
+    CHECK_STR(presence::format_presence(s, m, album, now).large_image_text, "on Spotify");
+    s.set_album_prefix("");
     s.set_image_text_type("off");
     CHECK_STR(presence::format_presence(s, m, album, now).large_image_text, "");
-    s.set_image_text_type("player");
-    CHECK_STR(presence::format_presence(s, m, album, now).large_image_text, "on Spotify");
+    s.set_image_text_type("album");
     s.set_show_cover_in_status(false);
     CHECK_STR(presence::format_presence(s, m, album, now).large_image, "");
     s.set_show_cover_in_status(true);
@@ -313,17 +331,21 @@ static void test_presence(TempRoot& root) {
     CHECK_STR(f.status_display, "details");
     CHECK_STR(f.state, "Artist");
     CHECK_STR(f.details, "Song");
+    s.set_artist_prefix("by");
     s.set_single_line_title_artist(true);
     f = presence::format_presence(s, m, album, now);
     CHECK_STR(f.details, "Song by Artist");
+    s.set_single_line_title_artist(false);
+    s.set_artist_prefix("");
     s.set_profile_display_type("artist");
 
-    // paused + frozen: start only; paused + not frozen: no timestamps
+    // paused + frozen: full frozen range; paused + not frozen: no timestamps
     media::Media paused = m;
     paused.playing = false;
     f = presence::format_presence(s, paused, album, now);
-    CHECK(f.has_start && !f.has_end);
+    CHECK(f.has_start && f.has_end);
     CHECK(f.start_timestamp == now - 30);
+    CHECK(f.end_timestamp == now + 170);
     s.set_freeze_paused_progress(false);
     f = presence::format_presence(s, paused, album, now);
     CHECK(!f.has_start && !f.has_end);

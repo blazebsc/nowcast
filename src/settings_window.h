@@ -730,8 +730,8 @@ private:
         form->addRow("Prefix the artist name with", artist_pre);
 
         auto* image_text = new QComboBox(display);
-        image_text->addItem("Player name (e.g. \"on Riff\")", "player");
         image_text->addItem("Album name", "album");
+        image_text->addItem("Player name", "player");
         image_text->addItem("Hidden", "off");
         image_text->setCurrentIndex(qMax(0, image_text->findData(s_.image_text_type())));
         connect(image_text, &QComboBox::activated, this, [this, image_text](int index) {

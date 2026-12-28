@@ -41,9 +41,11 @@ struct FormattedPresence {
     QString details;              // first card line
     QString state;                // second line / status display target
     QString status_display;       // "details" | "state" | "name"
-    QString large_image;          // cover URL → assets.large_image
+    QString large_image;          // cover URL (or player fallback) → assets.large_image
     QString large_image_link;     // album/song URL → assets.large_url (click target)
     QString large_image_text;
+    QString small_image;          // player badge URL → assets.small_image
+    QString small_image_text;     // "Playing" / "Paused" → assets.small_text
     QString button_label[2];
     QString button_url[2];
     int button_count = 0;
@@ -64,7 +66,9 @@ inline QString play_source_name(const QString& source) {
 inline FormattedPresence format_presence(const settings::SettingsManager& s,
                                          const media::Media& m,
                                          const std::optional<api::music::AlbumInfo>& album,
-                                         qint64 now_s) {
+                                         qint64 now_s,
+                                         const QString& small_image_url = QString(),
+                                         const QString& large_fallback_url = QString()) {
     FormattedPresence f;
     f.listening = s.use_listening_activity_type();
 
@@ -111,15 +115,26 @@ inline FormattedPresence format_presence(const settings::SettingsManager& s,
             f.start_timestamp = now_s - pos_s;
             f.end_timestamp = now_s + (len_s - pos_s);
         } else if (freeze) {
-            f.has_start = true;             // no end → bar frozen
+            // paused: show the frozen range (00:00 ---- 03:06) like the original
+            f.has_start = true;
+            f.has_end = true;
             f.start_timestamp = now_s - pos_s;
+            f.end_timestamp = now_s + (len_s - pos_s);
         }
     }
 
-    // cover + label line; clicking the cover opens the album/song page
+    // cover + label line; clicking the cover opens the album/song page.
+    // Without a cover, fall back to the player's Discord large image.
     if (album && !album->cover_url.isEmpty() && s.show_cover_in_status())
         f.large_image = album->cover_url;
+    else if (large_fallback_url.size() > 0 && s.show_cover_in_status())
+        f.large_image = large_fallback_url;
     if (album && !album->album_url.isEmpty()) f.large_image_link = album->album_url;
+    // small badge in the corner of the cover: the player logo, with a state tooltip
+    if (!small_image_url.isEmpty()) {
+        f.small_image = small_image_url;
+        f.small_image_text = m.playing ? QStringLiteral("Playing") : QStringLiteral("Paused");
+    }
     const QString text_type = s.image_text_type();
     QString image_label;
     if (text_type == "player") image_label = m.player_name;

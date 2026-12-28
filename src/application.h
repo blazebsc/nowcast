@@ -519,15 +519,24 @@ private:
         }
         presence_has_content_ = true;
         // per-player Discord branding (original: extra.discord_application_id):
-        // switch only when the winning player changes
+        // the player's own app id, plus its Discord small image badge and the
+        // large-image fallback for tracks without cover art.
         const QString target = target_application_id(pm.player);
+        QString small_icon, large_fallback;
+        if (players_db_ && players_db_->loaded()) {
+            if (const auto wk = players_db_->lookup(pm.player.id, pm.player.name,
+                                                    pm.player.desktop_entry)) {
+                small_icon = services::find_player_icon_url(*wk, u"discord-small-image"_s);
+                large_fallback = services::find_player_icon_url(*wk, u"discord-large-image"_s);
+            }
+        }
         if (target != active_app_id_) {
             active_app_id_ = target;
             qCInfo(logApp) << "using player application id" << target << "for"
                            << (pm.player.name.isEmpty() ? pm.player.id : pm.player.name);
             presence_->set_application_id(target);   // deferred reconnect
         }
-        presence_->update(pm.media, pm.album);
+        presence_->update(pm.media, pm.album, small_icon, large_fallback);
         last_published_ = pm;
         update_status_snapshot();
         update_tray();

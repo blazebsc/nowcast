@@ -128,7 +128,7 @@ public:
 
     // ---- text layout (original: artist_line / title_line / album prefixes) ----
     QString artist_prefix() const {
-        return sub("discord_settings").value("artist_prefix").toString("by");
+        return sub("discord_settings").value("artist_prefix").toString();
     }
     void set_artist_prefix(const QString& v) {
         QJsonObject o = sub("discord_settings"); o["artist_prefix"] = v; set_sub("discord_settings", o);
@@ -140,14 +140,14 @@ public:
         QJsonObject o = sub("discord_settings"); o["single_line_title_artist"] = v; set_sub("discord_settings", o);
     }
     QString album_prefix() const {
-        return sub("discord_settings").value("album_prefix").toString("on");
+        return sub("discord_settings").value("album_prefix").toString();
     }
     void set_album_prefix(const QString& v) {
         QJsonObject o = sub("discord_settings"); o["album_prefix"] = v; set_sub("discord_settings", o);
     }
     // label line shown under the status (assets.large_text): "player" | "album" | "off"
     QString image_text_type() const {
-        return sub("discord_settings").value("image_text_type").toString("player");
+        return sub("discord_settings").value("image_text_type").toString("album");
     }
     void set_image_text_type(const QString& v) {
         QJsonObject o = sub("discord_settings"); o["image_text_type"] = v; set_sub("discord_settings", o);

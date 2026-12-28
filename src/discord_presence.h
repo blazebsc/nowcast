@@ -101,9 +101,13 @@ public:
     }
 
     // presence_update_receiver analog
-    void update(const media::Media& m, const std::optional<api::music::AlbumInfo>& album) {
+    void update(const media::Media& m, const std::optional<api::music::AlbumInfo>& album,
+                const QString& small_image_url = QString(),
+                const QString& large_fallback_url = QString()) {
         last_media_ = m;
         last_album_ = album;
+        last_small_image_ = small_image_url;
+        last_large_fallback_ = large_fallback_url;
         last_media_valid_ = true;
         const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
         const QString identity = identity_of(m, album);
@@ -143,11 +147,13 @@ private:
     // position progress does not need an update because timestamps are absolute.
     QString identity_of(const media::Media& m,
                         const std::optional<api::music::AlbumInfo>& album) const {
-        const FormattedPresence f = format_presence(*settings_, m, album, 0);
+        const FormattedPresence f = format_presence(*settings_, m, album, 0,
+                                                    last_small_image_, last_large_fallback_);
         QString id = f.listening ? QStringLiteral("L") : QStringLiteral("P");
         id += u'\x1f' + f.details + u'\x1f' + f.state + u'\x1f' + f.status_display
               + u'\x1f' + f.large_image + u'\x1f' + f.large_image_link
               + u'\x1f' + f.large_image_text
+              + u'\x1f' + f.small_image + u'\x1f' + f.small_image_text
               + u'\x1f' + QString::number(m.playing)
               + u'\x1f' + (f.has_start ? u'1' : u'0')
               + u'\x1f' + (f.has_end ? u'1' : u'0');
@@ -175,7 +181,8 @@ private:
     void publish(const media::Media& m, const std::optional<api::music::AlbumInfo>& album,
                  const QString& identity) {
         const qint64 now = QDateTime::currentSecsSinceEpoch();
-        const FormattedPresence f = format_presence(*settings_, m, album, now);
+        const FormattedPresence f = format_presence(*settings_, m, album, now,
+                                                    last_small_image_, last_large_fallback_);
 
         DiscordRichPresence p{};
         p.type = f.listening ? DiscordActivityType_Listening : DiscordActivityType_Playing;
@@ -188,6 +195,8 @@ private:
         cover_buf_ = f.large_image.toUtf8();
         cover_link_buf_ = f.large_image_link.toUtf8();
         album_buf_ = f.large_image_text.toUtf8();
+        small_cover_buf_ = f.small_image.toUtf8();
+        small_text_buf_ = f.small_image_text.toUtf8();
         p.details = details_buf_.isEmpty() ? nullptr : details_buf_.constData();
         p.state = state_buf_.isEmpty() ? nullptr : state_buf_.constData();
         // The cover URL is the *image* (assets.large_image; Discord proxies
@@ -195,6 +204,8 @@ private:
         if (!cover_buf_.isEmpty()) p.largeImageKey = cover_buf_.constData();
         if (!cover_link_buf_.isEmpty()) p.largeImageUrl = cover_link_buf_.constData();
         if (!album_buf_.isEmpty()) p.largeImageText = album_buf_.constData();
+        if (!small_cover_buf_.isEmpty()) p.smallImageKey = small_cover_buf_.constData();
+        if (!small_text_buf_.isEmpty()) p.smallImageText = small_text_buf_.constData();
         if (f.has_start) p.startTimestamp = f.start_timestamp;
         if (f.has_end) p.endTimestamp = f.end_timestamp;
         for (int i = 0; i < f.button_count && i < 2; ++i) {
@@ -247,6 +258,8 @@ private:
     QString last_identity_;
     media::Media last_media_;
     std::optional<api::music::AlbumInfo> last_album_;
+    QString last_small_image_;
+    QString last_large_fallback_;
     qint64 last_pos_ms_ = -1;
     qint64 last_pos_wall_ms_ = 0;
     double last_rate_ = 1.0;
@@ -255,6 +268,7 @@ private:
     // buffers must stay alive until Discord_UpdatePresence returns (it copies
     // synchronously, but keep them stable members anyway)
     QByteArray details_buf_, state_buf_, cover_buf_, cover_link_buf_, album_buf_;
+    QByteArray small_cover_buf_, small_text_buf_;
     QByteArray button_label_buf_[2], button_url_buf_[2];
 };
 
