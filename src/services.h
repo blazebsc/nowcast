@@ -10,6 +10,7 @@
 
 #include <QObject>
 #include <QNetworkAccessManager>
+#include <QUrl>
 #include <QNetworkReply>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -20,6 +21,8 @@
 #include <QCryptographicHash>
 #include <QSet>
 #include <QStringList>
+#include <QUrlQuery>
+#include <QRegularExpression>
 #include <QLoggingCategory>
 #include <QElapsedTimer>
 #include <QDateTime>
@@ -57,6 +60,7 @@ public:
         QString url;        // player website (repo field)
         QString discord_application_id;  // per-player presence branding (original: extra.*)
         QStringList mpris_ids;           // plain bus name identifiers ("audacious")
+        QStringList domains;             // web_domain sources ("youtube.com", "music.youtube.com")
         QVector<Matcher> matchers;       // service + identity/desktop_entry matchers
         QVector<Icon> icons;
 
@@ -129,6 +133,11 @@ public:
             const QJsonArray ident =
                 p.value("experimental").toObject().value("lin_mpris_identity").toArray();
             for (const auto& src : ident) read_matcher(src);
+            // web player domains (matched against xesam:url for browser media)
+            for (const auto& dv : p.value("sources").toObject().value("web_domain").toArray()) {
+                const QString domain = dv.toString().trimmed().toLower();
+                if (!domain.isEmpty()) w.domains.append(domain);
+            }
             // icons (label/type/url/md5)
             for (const auto& iv : icons.value(w.id).toArray()) {
                 const QJsonObject io = iv.toObject();
@@ -146,12 +155,43 @@ public:
         return players;
     }
 
+    // Host of a web player URL, lower case, without a leading "www.".
+    static QString url_host(const QString& url) {
+        if (url.isEmpty()) return {};
+        QString host = QUrl(url.trimmed()).host().toLower();
+        if (host.endsWith('.')) host.chop(1);
+        if (host.startsWith(u"www."_s)) host.remove(0, 4);
+        return host;
+    }
+
+    // Longest matching web_domain for a URL host ("music.youtube.com" wins
+    // over "youtube.com"; youtu.be maps to the YouTube player).
+    std::optional<WellKnownPlayer> lookup_url(const QString& url) const {
+        const QString host = url_host(url);
+        if (host.isEmpty()) return std::nullopt;
+        const WellKnownPlayer* best = nullptr;
+        int best_len = 0;
+        for (const auto& p : players_) {
+            for (const QString& d : p.domains) {
+                if (host == d && d.size() > best_len) {
+                    best = &p;
+                    best_len = d.size();
+                }
+            }
+        }
+        if (best) return *best;
+        return std::nullopt;
+    }
+
     // Match by preprocessed MPRIS id, Identity and DesktopEntry. Qualified
     // matchers (service+identity / service+desktop_entry) win over plain
     // service identifiers; identifiers compare case-sensitively (spec).
+    // When the MPRIS identity is unknown (browser tabs), fall back to the
+    // player's web domain from the media URL (xesam:url).
     std::optional<WellKnownPlayer> lookup(const QString& mpris_id,
                                           const QString& identity,
-                                          const QString& desktop_entry = QString()) const {
+                                          const QString& desktop_entry = QString(),
+                                          const QString& url = QString()) const {
         std::optional<WellKnownPlayer> weak;
         for (const auto& p : players_) {
             bool strong = false;
@@ -159,7 +199,8 @@ public:
             if (strong) return p;
             if (!weak) weak = p;
         }
-        return weak;
+        if (weak) return weak;
+        return lookup_url(url);
     }
 
     bool loaded() const { return !players_.isEmpty(); }
@@ -302,6 +343,36 @@ private:
     QSet<QString> requested_icons_;
     QElapsedTimer last_fetch_;
 };
+
+// YouTube video id from a watch, youtu.be or shorts URL ("" when not YouTube).
+inline QString youtube_video_id(const QString& url) {
+    if (url.isEmpty()) return {};
+    const QUrl u(url);
+    const QString host = u.host().toLower();
+    QString id;
+    if (host == "youtu.be" || host.endsWith(".youtu.be")) {
+        id = u.path().section('/', 1, 1);
+    } else if (host == "youtube.com" || host.endsWith(".youtube.com")
+               || host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")) {
+        id = QUrlQuery(u).queryItemValue("v");
+        if (id.isEmpty()) {
+            const QStringList parts = u.path().split('/', Qt::SkipEmptyParts);
+            if (parts.size() >= 2 && (parts.at(0) == "shorts" || parts.at(0) == "embed"
+                                      || parts.at(0) == "live"))
+                id = parts.at(1);
+        }
+    }
+    if (id.size() < 6) return {};
+    static const QRegularExpression valid(u"^[A-Za-z0-9_-]{6,}$"_s);
+    return valid.match(id).hasMatch() ? id : QString();
+}
+
+// Public thumbnail for a YouTube URL (used as cover when no album art exists).
+inline QString youtube_thumbnail_url(const QString& url) {
+    const QString id = youtube_video_id(url);
+    if (id.isEmpty()) return {};
+    return QStringLiteral("https://i.ytimg.com/vi/%1/hqdefault.jpg").arg(id);
+}
 
 // URL of a labelled icon (e.g. "discord-small-image") for a well-known player.
 inline QString find_player_icon_url(const PlayersDatabase::WellKnownPlayer& player,

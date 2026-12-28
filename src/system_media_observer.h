@@ -130,6 +130,12 @@ private:
     }
 
     void attach_player(const QString& bus) {
+        // playerctld is a daemon that mirrors whichever real player is active;
+        // it duplicates every track under a generic bus name, so ignore it.
+        if (bus == u"org.mpris.MediaPlayer2.playerctld") {
+            qCInfo(logMedia) << "MPRIS: ignoring aggregator" << bus;
+            return;
+        }
         auto conn = QDBusConnection::sessionBus();
         const QString owner = conn.interface()->serviceOwner(bus).value();
         if (owner.isEmpty() || players_.contains(owner)) return;
@@ -203,6 +209,7 @@ private:
         m.album = md.value("xesam:album").toString();
         m.album_artist = md.value("xesam:albumArtist").toString();
         m.art_url = md.value("mpris:artUrl").toString();
+        m.url = md.value("xesam:url").toString();
         QVariant len = md.value("mpris:length");
         if (len.isValid()) m.length_ms = len.toLongLong() / 1000;
         return m;

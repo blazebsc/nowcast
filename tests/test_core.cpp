@@ -434,6 +434,50 @@ static void test_players(TempRoot& root) {
     CHECK(found_feishin && found_browser && found_audacious && found_riff
           && found_inline && found_mpv);
 
+    // web players: xesam:url host maps a browser tab to the site player
+    {
+        const QByteArray web = R"({"version":3,"players":[
+          {"id":"youtube","name":"YouTube",
+           "sources":{"web_domain":["youtube.com","youtube-nocookie.com","youtu.be"]},
+           "extra":{"discord_application_id":"1301894190904639559"}},
+          {"id":"youtube-music","name":"YouTube Music",
+           "sources":{"web_domain":["music.youtube.com"]}},
+          {"id":"soundcloud","name":"SoundCloud","sources":{"web_domain":["soundcloud.com"]}}
+        ],"icons":{"youtube":[{"label":"discord-small-image","type":"png","url":"https://x/yt-small.png"}]}})";
+        const auto players = services::PlayersDatabase::parse_json(web);
+        CHECK(players.size() == 4);   // 3 + builtin riff
+        CHECK_STR(services::youtube_thumbnail_url(
+                      "https://www.youtube.com/watch?v=caolKcI53xg"),
+                  "https://i.ytimg.com/vi/caolKcI53xg/hqdefault.jpg");
+        CHECK_STR(services::youtube_thumbnail_url("https://youtu.be/caolKcI53xg?t=10"),
+                  "https://i.ytimg.com/vi/caolKcI53xg/hqdefault.jpg");
+        CHECK_STR(services::youtube_thumbnail_url("https://www.youtube.com/shorts/abcdef12345"),
+                  "https://i.ytimg.com/vi/abcdef12345/hqdefault.jpg");
+        CHECK(services::youtube_thumbnail_url("https://example.com/watch?v=abc").isEmpty());
+        CHECK(services::youtube_thumbnail_url("https://www.youtube.com/watch?v=short").isEmpty());
+        QFile cache2(dir + "/players.json");
+        CHECK(cache2.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        cache2.write(web);
+        cache2.close();
+        services::PlayersDatabase wdb;
+        const auto yt = wdb.lookup("firefox", "Mozilla librewolf", "librewolf",
+                                   "https://www.youtube.com/watch?v=caolKcI53xg");
+        CHECK(yt && yt->id == "youtube");
+        CHECK(yt && yt->discord_application_id == "1301894190904639559");
+        CHECK(yt && services::find_player_icon_url(*yt, "discord-small-image")
+                         == "https://x/yt-small.png");
+        // music.youtube.com matches the longer domain, not plain youtube.com
+        const auto ytm = wdb.lookup("firefox", "Mozilla librewolf", "librewolf",
+                                    "https://music.youtube.com/watch?v=caolKcI53xg");
+        CHECK(ytm && ytm->id == "youtube-music");
+        const auto sc = wdb.lookup_url("https://soundcloud.com/someone/track");
+        CHECK(sc && sc->id == "soundcloud");
+        // MPRIS match still wins over the URL
+        const auto riff = wdb.lookup("chromium", "Riff", "", "https://www.youtube.com/watch?v=x");
+        CHECK(riff && riff->id == "riff");
+        CHECK(!wdb.lookup_url("https://example.com/"));
+    }
+
     // Real cache-load path: identity-qualified matcher beats plain identifier,
     // and locally cached icon files are returned without a network fetch.
     {

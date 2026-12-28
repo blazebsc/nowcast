@@ -30,8 +30,9 @@ TRACKS = [
 ]
 
 class FakePlayer(dbus.service.Object):
-    def __init__(self, bus, path, art_url):
+    def __init__(self, bus, path, art_url, source_url=""):
         super().__init__(bus, path)
+        self.source_url = source_url
         self.idx = 0
         self.status = "Playing"
         self.position_us = 0
@@ -62,6 +63,8 @@ class FakePlayer(dbus.service.Object):
         }
         if self.art_url:
             md["mpris:artUrl"] = dbus.String(self.art_url)
+        if self.source_url:
+            md["xesam:url"] = dbus.String(self.source_url)
         return {
             "Metadata": dbus.Dictionary(md, signature="sv"),
             "PlaybackStatus": dbus.String(self.status),
@@ -101,6 +104,7 @@ def main():
     ap.add_argument("--artist", default=None)
     ap.add_argument("--album", default=None)
     ap.add_argument("--identity", default="FakePlayer")
+    ap.add_argument("--url", default="", help="xesam:url (web player source)")
     args = ap.parse_args()
     if args.title:
         TRACKS[0]["title"] = args.title
@@ -112,7 +116,7 @@ def main():
     bus.request_name(name, dbus.bus.NAME_FLAG_REPLACE_EXISTING)
     global IDENTITY
     IDENTITY = args.identity
-    player = FakePlayer(bus, "/org/mpris/MediaPlayer2", args.art_url)
+    player = FakePlayer(bus, "/org/mpris/MediaPlayer2", args.art_url, args.url)
     print(f"serving {name} (Ctrl+C to stop)", flush=True)
 
     def cycle():

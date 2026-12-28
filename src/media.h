@@ -19,6 +19,7 @@ struct Media {
     double rate = 1.0;
     bool playing = false;
     QString art_url;                     // MPRIS mpris:artUrl (may be file:// or https://)
+    QString url;                         // MPRIS xesam:url (web player / stream source URL)
     QString player_id;                   // MPRIS name minus instance suffix
     QString player_name;                 // Identity property (e.g. "Spotify")
 

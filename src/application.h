@@ -190,11 +190,11 @@ private slots:
         media::Media stored_media = media;
         if (players_db_ && players_db_->loaded()) {
             if (const auto wk = players_db_->lookup(player.id, player.name,
-                                                    player.desktop_entry)) {
-                if (stored.name.isEmpty() || stored.name == stored.id) {
-                    stored.name = wk->name;
-                    stored_media.player_name = wk->name;
-                }
+                                                    player.desktop_entry, media.url)) {
+                // well-known display name (also renames browser tabs to the
+                // web player, e.g. Firefox playing youtube.com -> "YouTube")
+                stored.name = wk->name;
+                stored_media.player_name = wk->name;
             }
         }
         stored.enabled = settings_->player_enabled(player.id);
@@ -236,11 +236,11 @@ private slots:
         if (players_db_ && players_db_->loaded()) {
             for (auto it = last_media_.begin(); it != last_media_.end(); ++it) {
                 media::PlayerInfo& info = it.value().first;
-                if (const auto wk = players_db_->lookup(info.id, info.name, info.desktop_entry)) {
-                    if (info.name.isEmpty() || info.name == info.id) {
-                        info.name = wk->name;
-                        it.value().second.player_name = wk->name;
-                    }
+                media::Media& media = it.value().second;
+                if (const auto wk = players_db_->lookup(info.id, info.name, info.desktop_entry,
+                                                        media.url)) {
+                    info.name = wk->name;
+                    media.player_name = wk->name;
                 }
             }
         }
@@ -268,7 +268,7 @@ private slots:
         // fall back to the configured default app id when no player is active.
         const QString target = last_published_.player.id.isEmpty()
             ? settings_->discord_application_id()
-            : target_application_id(last_published_.player);
+            : target_application_id(last_published_.player, last_published_.media.url);
         active_app_id_ = target;
         presence_->set_application_id(target);
         loon_->configure(cover_proxy_url(), settings_->custom_cover_proxy_auth(),
@@ -303,11 +303,13 @@ private:
         return custom.isEmpty() ? default_cover_proxy() : custom;
     }
     // Discord application id for a player: its well-known extra.discord_application_id
-    // (so Discord shows "Listening to Riff" etc.), else the configured default.
-    QString target_application_id(const media::PlayerInfo& player) const {
+    // (so Discord shows "Listening to Riff" / "Listening to YouTube"), else
+    // the configured default. `url` resolves browser tabs via web_domain.
+    QString target_application_id(const media::PlayerInfo& player,
+                                  const QString& url = QString()) const {
         if (players_db_ && players_db_->loaded()) {
             if (const auto wk = players_db_->lookup(player.id, player.name,
-                                                    player.desktop_entry)) {
+                                                    player.desktop_entry, url)) {
                 if (!wk->discord_application_id.isEmpty())
                     return wk->discord_application_id;
             }
@@ -360,7 +362,8 @@ private:
         void clear_cache() { cache_.clear(); }
         void fetch(const media::Media& m,
                    std::function<void(std::optional<api::music::AlbumInfo>)> done) {
-            const QString key = m.artist + u'\x1f' + m.album + u'\x1f' + m.title;
+            const QString key = m.artist + u'\x1f' + m.album + u'\x1f' + m.title
+                                + u'\x1f' + m.url;
             auto it = cache_.find(key);
             if (it != cache_.end()) {
                 if (it->isEmpty()) done(std::nullopt); else done(*it);
@@ -401,6 +404,17 @@ private:
         // definitions::amenders::ImageProxyAmender analog: upload local art
         void fall_back_to_local_cover(const media::Media& m, const QString& key,
                                       std::function<void(std::optional<api::music::AlbumInfo>)> done) {
+            // YouTube (web media without album art): the video thumbnail is
+            // the cover and the video link is the click target.
+            if (const QString thumb = services::youtube_thumbnail_url(m.url); !thumb.isEmpty()) {
+                api::music::AlbumInfo info;
+                info.cover_url = thumb;
+                info.album_url = m.url;
+                info.source = "youtube";
+                cache_.insert(key, info);
+                done(info);
+                return;
+            }
             const QString art = m.art_url;
             if (art.startsWith("http://") || art.startsWith("https://")) {
                 // Discord can load remote art directly
@@ -521,11 +535,11 @@ private:
         // per-player Discord branding (original: extra.discord_application_id):
         // the player's own app id, plus its Discord small image badge and the
         // large-image fallback for tracks without cover art.
-        const QString target = target_application_id(pm.player);
+        const QString target = target_application_id(pm.player, pm.media.url);
         QString small_icon, large_fallback;
         if (players_db_ && players_db_->loaded()) {
             if (const auto wk = players_db_->lookup(pm.player.id, pm.player.name,
-                                                    pm.player.desktop_entry)) {
+                                                    pm.player.desktop_entry, pm.media.url)) {
                 small_icon = services::find_player_icon_url(*wk, u"discord-small-image"_s);
                 large_fallback = services::find_player_icon_url(*wk, u"discord-large-image"_s);
             }

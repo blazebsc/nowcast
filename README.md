@@ -53,6 +53,11 @@ its listening statistics on your own machine.
   (MIT). The v3 `experimental.lin_mpris_identity` matchers identify
   browser-hosted players such as VacuumTube, Cider, YouTube Music and ampcast
   by service name plus Identity or DesktopEntry.
+- Browser tabs are matched by their `xesam:url` domain (`www.youtube.com` maps
+  to YouTube, `music.youtube.com` to YouTube Music), so a Firefox or Chromium
+  tab playing a video gets the site's Discord app, icon and badge. YouTube
+  videos use the video thumbnail as cover art, and the cover click opens the
+  video.
 - Icons (`tray-menu` and `logo-128`) are downloaded, checked against their md5
   and cached in the config directory.
 - Each player can be disabled or given a custom display name. The Players
