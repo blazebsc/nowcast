@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="58" fill="#10161F"/>
-  <g fill="none" stroke-linecap="round">
-    <path d="M 111 139 A 56 56 0 0 1 173 121" stroke="#F4F7FB" stroke-width="18"/>
-    <path d="M 97 111 A 96 96 0 0 1 201 82" stroke="#F4F7FB" stroke-width="18" opacity="0.78"/>
-    <path d="M 83 83 A 136 136 0 0 1 229 44" stroke="#F4F7FB" stroke-width="18" opacity="0.5"/>
-  </g>
-  <circle cx="82" cy="168" r="24" fill="#FF6B5A"/>
+  <rect width="256" height="256" rx="24" fill="#171614"/>
+  <text x="42" y="190" font-family="Noto Sans, DejaVu Sans, Liberation Sans, sans-serif" font-weight="900" font-size="190" fill="#F1EDE4">n</text>
+  <rect x="168" y="162" width="40" height="40" rx="3" fill="#EF5B34"/>
   
 </svg>

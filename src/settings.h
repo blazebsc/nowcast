@@ -201,7 +201,7 @@ public:
     }
     QString accent_color() const {
         const QString c = sub("appearance").value("accent_color").toString();
-        return c.isEmpty() ? QStringLiteral("#9EDAFE") : c;
+        return c.isEmpty() ? QStringLiteral("#EF5B34") : c;
     }
     void set_accent_color(const QString& hex) {
         QJsonObject o = sub("appearance"); o["accent_color"] = hex; set_sub("appearance", o);
