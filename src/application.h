@@ -18,7 +18,9 @@
 #include "brand.h"
 #include "stats.h"
 
+#include <QDesktopServices>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QMutex>
 #include <QMutexLocker>
 #include <QPointer>
@@ -99,16 +101,42 @@ public:
         news_->refresh();
 
         updates_ = new services::UpdateService(this);
+        connect(updates_, &services::UpdateService::check_started, this, [this] {
+            if (settings_window_) settings_window_->set_update_status("Checking for updates…");
+        });
         connect(updates_, &services::UpdateService::check_finished, this,
-                [this](const QString& tag, const QString& name, const QString& url) {
-                    QMessageBox::information(nullptr, "Check for updates",
-                        QString("Latest original release: %1 (%2)\n\n"
-                                "This rebuild is a study project and does not update "
-                                "itself. The official app can be downloaded at:\n%3")
-                            .arg(name.isEmpty() ? tag : name, tag, url));
+                [this](const QString& tag, const QString& name, const QString& url,
+                       const QString& body) {
+                    const bool newer = services::version_is_newer(tag, brand::version());
+                    if (settings_window_) {
+                        settings_window_->set_update_status(
+                            newer ? QStringLiteral("Update %1 available").arg(tag)
+                                  : QStringLiteral("Up to date (v%1)").arg(brand::version()));
+                    }
+                    if (QGuiApplication::platformName() == "offscreen") return;
+                    if (!newer) {
+                        QMessageBox::information(nullptr, "Check for updates",
+                            QString("Nowcast %1 is the latest version.").arg(brand::version()));
+                        return;
+                    }
+                    QMessageBox box(nullptr);
+                    box.setWindowTitle("Update available");
+                    box.setIcon(QMessageBox::Information);
+                    box.setText(QStringLiteral("Nowcast %1 is available.").arg(tag));
+                    box.setInformativeText(QStringLiteral(
+                        "You have version %1 installed. Release notes and downloads are on "
+                        "the release page.").arg(brand::version()));
+                    if (!body.isEmpty()) box.setDetailedText(body.left(6000));
+                    QPushButton* open = box.addButton("Open release page", QMessageBox::AcceptRole);
+                    box.addButton("Later", QMessageBox::RejectRole);
+                    box.exec();
+                    if (box.clickedButton() == open && !url.isEmpty())
+                        QDesktopServices::openUrl(QUrl(url));
                 });
         connect(updates_, &services::UpdateService::check_failed, this,
                 [this](const QString& error) {
+                    if (settings_window_) settings_window_->set_update_status("Update check failed");
+                    if (QGuiApplication::platformName() == "offscreen") return;
                     QMessageBox::warning(nullptr, "Check for updates",
                                          "Failed to check for updates:\n" + error);
                 });

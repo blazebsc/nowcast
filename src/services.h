@@ -61,6 +61,8 @@ public:
         QString discord_application_id;  // per-player presence branding (original: extra.*)
         QStringList mpris_ids;           // plain bus name identifiers ("audacious")
         QStringList domains;             // web_domain sources ("youtube.com", "music.youtube.com")
+        QStringList smtc_ids;            // win_smtc / win_winrt app user model ids
+        QStringList bundle_ids;          // mac_bundle / mac_mediaremote bundle identifiers
         QVector<Matcher> matchers;       // service + identity/desktop_entry matchers
         QVector<Icon> icons;
 
@@ -133,6 +135,20 @@ public:
             const QJsonArray ident =
                 p.value("experimental").toObject().value("lin_mpris_identity").toArray();
             for (const auto& src : ident) read_matcher(src);
+            // Windows SMTC and macOS bundle identifiers (both v3 and v4 keys)
+            const QJsonObject sources = p.value("sources").toObject();
+            for (const char* key : {"win_smtc", "win_winrt"}) {
+                for (const auto& v : sources.value(QLatin1String(key)).toArray()) {
+                    const QString id = v.toString();
+                    if (!id.isEmpty()) w.smtc_ids.append(id);
+                }
+            }
+            for (const char* key : {"mac_bundle", "mac_mediaremote"}) {
+                for (const auto& v : sources.value(QLatin1String(key)).toArray()) {
+                    const QString id = v.toString();
+                    if (!id.isEmpty()) w.bundle_ids.append(id);
+                }
+            }
             // web player domains (matched against xesam:url for browser media)
             for (const auto& dv : p.value("sources").toObject().value("web_domain").toArray()) {
                 const QString domain = dv.toString().trimmed().toLower();
@@ -183,11 +199,58 @@ public:
         return std::nullopt;
     }
 
-    // Match by preprocessed MPRIS id, Identity and DesktopEntry. Qualified
-    // matchers (service+identity / service+desktop_entry) win over plain
-    // service identifiers; identifiers compare case-sensitively (spec).
-    // When the MPRIS identity is unknown (browser tabs), fall back to the
-    // player's web domain from the media URL (xesam:url).
+    // Windows SMTC app user model id (path basenames and ! suffix case are
+    // normalized by comparing case-insensitively).
+    std::optional<WellKnownPlayer> lookup_smtc(const QString& aumid) const {
+        if (aumid.isEmpty()) return std::nullopt;
+        auto basename = [](QString s) {
+            const int i = s.lastIndexOf('\\');
+            if (i >= 0) s = s.mid(i + 1);
+            return s.toLower();
+        };
+        const QString full = aumid.toLower();
+        const QString base = basename(aumid);
+        for (const auto& p : players_) {
+            for (const QString& id : p.smtc_ids) {
+                if (id.compare(aumid, Qt::CaseInsensitive) == 0
+                    || basename(id) == base)
+                    return p;
+            }
+        }
+        return std::nullopt;
+    }
+
+    // macOS media bundle identifier (com.spotify.client, com.apple.Music, ...).
+    std::optional<WellKnownPlayer> lookup_bundle(const QString& bundle) const {
+        if (bundle.isEmpty()) return std::nullopt;
+        for (const auto& p : players_) {
+            for (const QString& id : p.bundle_ids)
+                if (id.compare(bundle, Qt::CaseInsensitive) == 0) return p;
+        }
+        return std::nullopt;
+    }
+
+    // Last resort for platforms without a stable identifier: display name or
+    // normalized player id ("Apple Music" -> "apple-music").
+    std::optional<WellKnownPlayer> lookup_name(const QString& name) const {
+        if (name.isEmpty()) return std::nullopt;
+        for (const auto& p : players_)
+            if (p.name.compare(name, Qt::CaseInsensitive) == 0) return p;
+        QString a = name.toLower();
+        a.remove(QRegularExpression("[^a-z0-9]"));
+        for (const auto& p : players_) {
+            QString b = p.id.toLower();
+            b.remove(QRegularExpression("[^a-z0-9]"));
+            if (!a.isEmpty() && a == b) return p;
+        }
+        return std::nullopt;
+    }
+
+    // Match a player by the identifier the platform gives us. Linux: MPRIS
+    // service id/identity plus xesam:url host; Windows: SMTC app user model
+    // id; macOS: bundle identifier (or app name). Qualified MPRIS matchers
+    // win over plain service identifiers; identifiers compare case-sensitively
+    // (per the media-players spec) except platform ids.
     std::optional<WellKnownPlayer> lookup(const QString& mpris_id,
                                           const QString& identity,
                                           const QString& desktop_entry = QString(),
@@ -200,7 +263,10 @@ public:
             if (!weak) weak = p;
         }
         if (weak) return weak;
-        return lookup_url(url);
+        if (auto u = lookup_url(url)) return u;
+        if (auto s = lookup_smtc(mpris_id)) return s;
+        if (auto b = lookup_bundle(mpris_id)) return b;
+        return lookup_name(identity);
     }
 
     bool loaded() const { return !players_.isEmpty(); }
@@ -459,39 +525,81 @@ private:
     bool fetching_for_settings_ = false;
 };
 
-// ---- UpdateService (informational check against the original's releases) ----
+// True when `latest` (for example "v0.9.0") is a newer semantic version than
+// `current` ("0.8.1"). Leading v and pre-release/build suffixes are ignored.
+inline bool version_is_newer(const QString& latest, const QString& current) {
+    auto parse = [](QString v) {
+        v = v.trimmed();
+        if (v.startsWith('v') || v.startsWith('V')) v.remove(0, 1);
+        v = v.section('-', 0, 0).section('+', 0, 0);
+        QVector<int> parts;
+        for (const QString& p : v.split('.')) {
+            bool ok = false;
+            const int n = p.toInt(&ok);
+            parts.append(ok ? n : 0);
+        }
+        return parts;
+    };
+    const QVector<int> a = parse(latest);
+    const QVector<int> b = parse(current);
+    if (latest.trimmed().isEmpty()) return false;
+    const int n = qMax(a.size(), b.size());
+    for (int i = 0; i < n; ++i) {
+        const int x = i < a.size() ? a.at(i) : 0;
+        const int y = i < b.size() ? b.at(i) : 0;
+        if (x != y) return x > y;
+    }
+    return false;
+}
+
+// ---- UpdateService: checks GitHub for a newer Nowcast release ----
 class UpdateService : public QObject {
     Q_OBJECT
 public:
     explicit UpdateService(QObject* parent = nullptr) : QObject(parent) {}
 
+    bool busy() const { return busy_; }
+
 public slots:
-    // Application::show_update_available_changelog analog (no auto-install:
-    // installing the original's release would replace this rebuild)
     void check() {
-        QUrl url(u"https://api.github.com/repos/ungive/discord-music-presence/releases/latest"_s);
+        if (busy_) return;
+        busy_ = true;
+        emit check_started();
+        QUrl url(u"https://api.github.com/repos/blazebsc/nowcast/releases/latest"_s);
         QNetworkRequest req(url);
-        req.setHeader(QNetworkRequest::UserAgentHeader, "Nowcast/0.5");
+        req.setTransferTimeout(10000);
+        req.setHeader(QNetworkRequest::UserAgentHeader,
+                      QByteArray("Nowcast/") + brand::version().toUtf8());
+        req.setRawHeader("Accept", "application/vnd.github+json");
         QNetworkReply* reply = nam_.get(req);
         connect(reply, &QNetworkReply::finished, this, [this, reply] {
             reply->deleteLater();
+            busy_ = false;
             if (reply->error() != QNetworkReply::NoError) {
                 emit check_failed(reply->errorString());
                 return;
             }
             const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
-            emit check_finished(o.value("tag_name").toString(),
-                                o.value("name").toString(),
-                                o.value("html_url").toString());
+            const QString tag = o.value("tag_name").toString();
+            if (tag.isEmpty()) {
+                emit check_failed(QStringLiteral("The release feed returned no version."));
+                return;
+            }
+            emit check_finished(tag, o.value("name").toString(),
+                                o.value("html_url").toString(),
+                                o.value("body").toString());
         });
     }
 
 signals:
-    void check_finished(const QString& tag, const QString& name, const QString& url);
+    void check_started();
+    void check_finished(const QString& tag, const QString& name, const QString& url,
+                        const QString& body);
     void check_failed(const QString& error);
 
 private:
     QNetworkAccessManager nam_;
+    bool busy_ = false;
 };
 
 } // namespace services

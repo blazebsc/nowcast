@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nowcast
+Comment=Shows what you're listening to on Discord
+Exec=nowcast
+Icon=nowcast
+Categories=AudioVideo;Audio;Utility;
+StartupNotify=false
+Terminal=false

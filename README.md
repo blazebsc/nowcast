@@ -2,20 +2,33 @@
 
 Shows what you're listening to on Discord.
 
-Nowcast is a Linux desktop app that tracks whatever is playing in your MPRIS
-media player, cleans up the metadata, finds album art and publishes a Discord
-Rich Presence. It lives in the tray, comes with a settings window, and keeps
-its listening statistics on your own machine.
+Nowcast is a desktop app for Linux, Windows and macOS that tracks whatever
+your media player is playing, cleans up the metadata, finds album art and
+publishes a Discord Rich Presence. It lives in the tray, comes with a settings
+window, and keeps its listening statistics on your own machine.
 
 ![Now Playing](docs/screenshot-nowplaying.png)
 
 ## What it does
 
+### Platforms
+
+| Platform | Media source | Release downloads |
+|---|---|---|
+| Linux | MPRIS over D-Bus | `.tar.gz`, `.deb`, `.rpm`, `.AppImage` |
+| Windows 10/11 | SMTC (System Media Transport Controls, WinRT) | `.zip` with Qt DLLs |
+| macOS 11+ | MediaRemote (private framework, loaded at runtime) | `.dmg` |
+
+Transport buttons (Previous, Play/Pause, Next) use the same native interface.
+On Windows the media session is matched to the players database through
+`win_winrt` / `win_smtc` app ids and executable names; on macOS through the
+app's bundle identifier (`mac_mediaremote` / `mac_bundle`).
+
 ### Discord presence
 
-- Watches every MPRIS player on the session bus, including players that start
-  or stop while the app is running. Positions are extrapolated between DBus
-  updates and seeks are detected.
+- Watches every media player on the system, including players that start or
+  stop while the app is running. Positions are extrapolated between updates
+  and seeks are detected.
 - Publishes through the `ungive/discord-rpc` fork, so several Discord clients
   are covered at once. The activity uses Discord's LISTENING type.
 - Shows the album cover from the music APIs and links it to the album or song
@@ -86,7 +99,10 @@ its listening statistics on your own machine.
 - Tray icon with three states, the current track, transport actions, per
   player entries and a sharing toggle.
 - 35 interface languages built from the MIT translations repository.
-- News popups and an update check that reports the latest upstream release.
+- Native media backends: MPRIS on Linux, SMTC on Windows, MediaRemote on macOS.
+- News popups and a Check for updates button that asks GitHub for the newest
+  Nowcast release, compares it with the running version and offers to open
+  the release page when something newer exists.
 
 ## Screenshots
 
@@ -100,8 +116,12 @@ its listening statistics on your own machine.
 
 ## Build and run
 
-Requires Qt 6 (Core, Gui, Widgets, DBus, Network, WebSockets), CMake and a
-C++20 compiler.
+Requires Qt 6.4+ (Core, Gui, Widgets, Network, WebSockets; plus DBus on Linux),
+CMake and a C++20 compiler. CI builds and tests every push on Ubuntu 24.04,
+Windows (MSVC 2022) and macOS (arm64).
+On Linux the packages are `qt6-base-dev qt6-websockets-dev libgl1-mesa-dev
+cmake ninja-build g++`. On Windows use the official Qt 6.8+ MSVC build with
+the Qt WebSockets module; on macOS any Qt 6.8+ install with WebSockets works.
 
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -110,9 +130,8 @@ ctest --test-dir build --output-on-failure   # core tests + headless MPRIS e2e
 ./build/nowcast                              # sits in the tray, waits for media
 ```
 
-On Debian or Ubuntu the packages are `qt6-base-dev qt6-websockets-dev
-libgl1-mesa-dev cmake ninja-build g++`. The tests also need `dbus`,
-`python3`, `python3-dbus` and `python3-gi`.
+The Linux end-to-end tests also need `dbus`, `python3`, `python3-dbus` and
+`python3-gi`.
 
 The discord-rpc fork, rapidjson and cpp-httplib live in `thirdparty/`.
 

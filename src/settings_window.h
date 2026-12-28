@@ -187,6 +187,10 @@ public:
         refresh_cover_labels();
     }
 
+    void set_update_status(const QString& text) {
+        if (update_status_) update_status_->setText(text);
+    }
+
     void update_discord_status(bool connected, const QString& username) {
         discord_connected_ = connected;
         discord_user_ = username;
@@ -1507,10 +1511,17 @@ private:
             s_.save();
         });
         form->addRow(remember);
+        auto* check_row = new QHBoxLayout();
+        check_row->setSpacing(10);
         auto* check = new QPushButton("Check for updates", g);
         check->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
         connect(check, &QPushButton::clicked, this, &SettingsWindow::update_check_requested);
-        form->addRow(check);
+        check_row->addWidget(check);
+        update_status_ = new QLabel(QStringLiteral("Version %1").arg(brand::version()), g);
+        update_status_->setObjectName("muted");
+        check_row->addWidget(update_status_);
+        check_row->addStretch(1);
+        form->addRow(check_row);
         v->addWidget(g);
 
         auto* g2 = group("News", page);
@@ -1753,6 +1764,9 @@ private:
     QVector<QPair<QString, QPushButton*>> theme_buttons_;
     QVector<QPushButton*> accent_swatches_;
     QStringList accent_presets_;
+
+    // general
+    QLabel* update_status_ = nullptr;
 
     // discord
     QLabel* discord_status_ = nullptr;

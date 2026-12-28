@@ -6,14 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to release (e.g. v0.5.0)"
+        description: "Existing tag to release (e.g. v0.9.0)"
         required: true
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  linux:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -22,9 +22,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ \
+            cmake ninja-build g++ qmake6 \
             qt6-base-dev qt6-websockets-dev libgl1-mesa-dev \
-            dbus python3 python3-dbus python3-gi
+            dbus python3 python3-dbus python3-gi dpkg-dev rpm
 
       - name: Configure
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -35,28 +35,161 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      - name: Package
+      - name: Package tar.gz, deb, rpm
         run: |
           set -eu
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VERSION="${TAG#v}"
-          NAME="nowcast-${VERSION}-linux-x86_64"
+          cd build
+          cpack -G "TGZ;DEB;RPM"
+          cd ..
+          mkdir -p dist
+          find build -maxdepth 1 \( -name '*.tar.gz' -o -name '*.deb' -o -name '*.rpm' \) -exec cp {} dist/ \;
+
+      - name: Package AppImage
+        run: |
+          set -eu
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.tag }}"
+            VERSION="${VERSION#v}"
+          fi
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          install -Dm755 build/nowcast AppDir/usr/bin/nowcast
+          cp packaging/nowcast.desktop AppDir/usr/share/applications/nowcast.desktop
+          cp assets/app-icon.png AppDir/usr/share/icons/hicolor/256x256/apps/nowcast.png
+          mkdir -p tools-appimage && cd tools-appimage
+          curl -fsSL -o linuxdeploy https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -fsSL -o linuxdeploy-plugin-qt https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x linuxdeploy linuxdeploy-plugin-qt appimagetool
+          export PATH="$PWD:$PATH"
+          export QMAKE="$(command -v qmake6 || echo /usr/lib/qt6/bin/qmake)"
+          cd ..
+          ./tools-appimage/linuxdeploy --appimage-extract-and-run \
+            --appdir AppDir --plugin qt --output appimage \
+            --desktop-file AppDir/usr/share/applications/nowcast.desktop \
+            --icon-file AppDir/usr/share/icons/hicolor/256x256/apps/nowcast.png
+          mv Nowcast-*.AppImage "dist/nowcast-${VERSION}-x86_64.AppImage" 2>/dev/null || \
+            mv nowcast-*.AppImage "dist/nowcast-${VERSION}-x86_64.AppImage" 2>/dev/null || \
+            (cp AppDir/../Nowcast*.AppImage dist/ 2>/dev/null || true)
+          ls -la dist
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtwebsockets'
+          cache: true
+
+      - name: Enable MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package Windows zip
+        shell: bash
+        run: |
+          set -eu
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.tag }}"
+            VERSION="${VERSION#v}"
+          fi
+          NAME="nowcast-${VERSION}-windows-x86_64"
           mkdir -p "dist/${NAME}"
-          cp build/nowcast "dist/${NAME}/"
+          cp build/nowcast.exe "dist/${NAME}/"
           cp README.md LICENSE "dist/${NAME}/"
-          cp -r docs "dist/${NAME}/"
-          tar -C dist -czf "dist/${NAME}.tar.gz" "${NAME}"
-          (cd dist && sha256sum "${NAME}.tar.gz" > SHA256SUMS)
-          echo "TAG=${TAG}" >> "$GITHUB_ENV"
-          echo "ARTIFACT=dist/${NAME}.tar.gz" >> "$GITHUB_ENV"
+          windeployqt --release --no-translations --dir "dist/${NAME}" "dist/${NAME}/nowcast.exe"
+          (cd dist && 7z a -tzip "${NAME}.zip" "${NAME}")
+          ls -la dist
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.zip
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          modules: 'qtwebsockets'
+          cache: true
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package macOS dmg
+        run: |
+          set -eu
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.tag }}"
+            VERSION="${VERSION#v}"
+          fi
+          mkdir -p dist
+          macdeployqt build/nowcast.app -dmg -always-overwrite
+          ARCH="$(uname -m)"
+          mv build/nowcast.dmg "dist/nowcast-${VERSION}-macos-${ARCH}.dmg"
+          ls -la dist
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  publish:
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          set -eu
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          ls -la dist
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "${ARTIFACT}" dist/SHA256SUMS --clobber
+            gh release upload "${TAG}" dist/* --clobber
           else
-            gh release create "${TAG}" "${ARTIFACT}" dist/SHA256SUMS \
+            gh release create "${TAG}" dist/* \
               --title "Nowcast ${TAG}" --generate-notes
           fi

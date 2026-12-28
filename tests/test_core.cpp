@@ -455,7 +455,9 @@ static void test_players(TempRoot& root) {
                   "https://i.ytimg.com/vi/abcdef12345/hqdefault.jpg");
         CHECK(services::youtube_thumbnail_url("https://example.com/watch?v=abc").isEmpty());
         CHECK(services::youtube_thumbnail_url("https://www.youtube.com/watch?v=short").isEmpty());
-        QFile cache2(dir + "/players.json");
+        const QString wdir = root.subdir("players_web");
+        qputenv("NOWCAST_CONFIG_DIR", wdir.toUtf8());
+        QFile cache2(wdir + "/players.json");
         CHECK(cache2.open(QIODevice::WriteOnly | QIODevice::Truncate));
         cache2.write(web);
         cache2.close();
@@ -478,9 +480,46 @@ static void test_players(TempRoot& root) {
         CHECK(!wdb.lookup_url("https://example.com/"));
     }
 
+    // Windows SMTC and macOS bundle sources from the same players.json
+    {
+        const QByteArray native = R"({"version":3,"players":[
+          {"id":"spotify","name":"Spotify",
+           "sources":{"win_winrt":["Spotify.exe","SpotifyAB.SpotifyMusic_zpdnekdrzrea0!spotify"],
+                      "mac_mediaremote":["com.spotify.client"]},
+           "extra":{"discord_application_id":"111"}},
+          {"id":"musicbee","name":"MusicBee",
+           "sources":{"win_smtc":["C:\\Apps\\MusicBee\\MusicBee.exe"]}},
+          {"id":"apple-music","name":"Apple Music",
+           "sources":{"mac_bundle":["com.apple.Music"]}}
+        ],"icons":{}})";
+        const QString ndir = root.subdir("players_native");
+        qputenv("NOWCAST_CONFIG_DIR", ndir.toUtf8());
+        QFile cf(ndir + "/players.json");
+        CHECK(cf.open(QIODevice::WriteOnly));
+        cf.write(native);
+        cf.close();
+        services::PlayersDatabase ndb;
+        const auto sp = ndb.lookup("Spotify.exe", "Spotify");
+        CHECK(sp && sp->id == "spotify");
+        CHECK(sp && sp->discord_application_id == "111");
+        const auto sp2 = ndb.lookup("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!SPOTIFY", "");
+        CHECK(sp2 && sp2->id == "spotify");
+        const auto mb = ndb.lookup("C:\\Portable\\MusicBee\\MusicBee.exe", "");
+        CHECK(mb && mb->id == "musicbee");
+        const auto mb2 = ndb.lookup("MusicBee.exe", "");
+        CHECK(mb2 && mb2->id == "musicbee");
+        const auto am = ndb.lookup("com.apple.Music", "Music");
+        CHECK(am && am->id == "apple-music");
+        // bundle id wins even when the localised app name differs
+        const auto am2 = ndb.lookup("com.spotify.client", "Spotify");
+        CHECK(am2 && am2->id == "spotify");
+        CHECK(!ndb.lookup("Unknown.exe", "Unknown App"));
+    }
+
     // Real cache-load path: identity-qualified matcher beats plain identifier,
     // and locally cached icon files are returned without a network fetch.
     {
+        qputenv("NOWCAST_CONFIG_DIR", dir.toUtf8());
         QDir().mkpath(dir + "/icons/feishin");
         QFile icon(dir + "/icons/feishin/logo-128.png");
         CHECK(icon.open(QIODevice::WriteOnly));
@@ -657,6 +696,18 @@ static void test_stats(TempRoot& root) {
     CHECK(reloaded.snapshot().total_ms == 0);
     CHECK(reloaded.snapshot().total_plays == 0);
     CHECK(stats::StatsService().snapshot().total_ms == 0);
+}
+
+static void test_version_compare() {
+    CHECK(services::version_is_newer("v0.9.0", "0.8.0"));
+    CHECK(services::version_is_newer("0.10.0", "0.9.9"));
+    CHECK(services::version_is_newer("v1.0", "0.99.99"));
+    CHECK(services::version_is_newer("v0.8.1", "0.8.0"));
+    CHECK(services::version_is_newer("0.8.1-beta.1", "0.8.0"));
+    CHECK(!services::version_is_newer("v0.8.0", "0.8.0"));
+    CHECK(!services::version_is_newer("v0.7.9", "0.8.0"));
+    CHECK(!services::version_is_newer("", "0.8.0"));
+    CHECK(!services::version_is_newer("v0.8.0", "0.8.0-rc.2"));
 }
 
 static void test_mpris_preprocess() {
@@ -953,6 +1004,7 @@ int main(int argc, char** argv) {
     test_players(root);
     test_player_icon_download(root);
     test_mpris_preprocess();
+    test_version_compare();
     test_stats(root);
     test_pipeline(root);
     test_pipeline_generation(root);
