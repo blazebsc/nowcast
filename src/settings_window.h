@@ -65,8 +65,8 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        const QColor track = dark_ ? QColor("#262320") : QColor("#E4DFD3");
-        const QColor text = dark_ ? QColor("#756F63") : QColor("#958E7E");
+        const QColor track = dark_ ? QColor("#343438") : QColor("#ECECF0");
+        const QColor text = dark_ ? QColor("#9A9AA2") : QColor("#98989D");
         const int top = 8, bottom = 20, left = 4, right = 4;
         const int bar_area = height() - top - bottom;
         const int n = qMax(1, days_.size());
@@ -80,12 +80,12 @@ protected:
             const QRectF slot_rect(x, top, bar_w, bar_area);
             p.setPen(Qt::NoPen);
             p.setBrush(track);
-            p.drawRoundedRect(slot_rect, 2, 2);
+            p.drawRoundedRect(slot_rect, 3, 3);
             if (days_[i].ms > 0 && max_ms > 0) {
                 const qreal h = qMax<qreal>(4, bar_area * qreal(days_[i].ms) / max_ms);
                 QColor c = accent_;
                 p.setBrush(c);
-                p.drawRoundedRect(QRectF(x, top + bar_area - h, bar_w, h), 2, 2);
+                p.drawRoundedRect(QRectF(x, top + bar_area - h, bar_w, h), 3, 3);
             }
             p.setPen(text);
             const QString day = QString::number(QDate::fromString(days_[i].date, Qt::ISODate).day());
@@ -101,7 +101,7 @@ protected:
 
 private:
     QVector<stats::DayEntry> days_;
-    QColor accent_{"#EF5B34"};
+    QColor accent_{"#2F7CF6"};
     bool dark_ = true;
 };
 
@@ -218,46 +218,45 @@ private:
     QWidget* make_sidebar() {
         auto* pane = new QWidget(this);
         pane->setObjectName("sidebarPane");
-        pane->setFixedWidth(232);
+        pane->setFixedWidth(226);
         auto* v = new QVBoxLayout(pane);
-        v->setContentsMargins(16, 20, 14, 14);
+        v->setContentsMargins(14, 18, 12, 12);
         v->setSpacing(4);
 
         auto* brand_row = new QHBoxLayout();
         brand_row->setSpacing(9);
         auto* logo = new QLabel(pane);
-        logo->setPixmap(QIcon(":/icons/app-icon.png").pixmap(28, 28));
+        logo->setPixmap(QIcon(":/icons/app-icon.png").pixmap(26, 26));
         brand_row->addWidget(logo, 0, Qt::AlignVCenter);
         auto* brand_text = new QVBoxLayout();
         brand_text->setSpacing(0);
-        auto* name = new QLabel(brand::name().toLower(), pane);
+        auto* name = new QLabel(brand::name(), pane);
         name->setObjectName("sidebarBrand");
         brand_text->addWidget(name);
-        auto* tag = new QLabel("DISCORD MUSIC PRESENCE", pane);
+        auto* tag = new QLabel("for Discord", pane);
         tag->setObjectName("sidebarTagline");
         brand_text->addWidget(tag);
         brand_row->addLayout(brand_text, 1);
         v->addLayout(brand_row);
-        v->addSpacing(18);
+        v->addSpacing(14);
 
         sidebar_ = new QListWidget(pane);
         sidebar_->setObjectName("sidebar");
+        sidebar_->setIconSize(QSize(17, 17));
         sidebar_->setSpacing(1);
         sidebar_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         sidebar_->setFrameShape(QFrame::NoFrame);
         v->addWidget(sidebar_, 1);
 
-        auto* footer = new QLabel(QStringLiteral("%1 / LOCAL STATS").arg(brand::version()), pane);
+        auto* footer = new QLabel(QStringLiteral("Version %1").arg(brand::version()), pane);
         footer->setObjectName("sidebarVersion");
         v->addWidget(footer);
         return pane;
     }
 
     void add_panel(const QString& id, const QString& title, QWidget* panel) {
-        const int number = sidebar_->count() + 1;
         auto* item = new QListWidgetItem(
-            QStringLiteral("%1   %2").arg(number, 2, 10, QChar('0')).arg(title.toUpper()),
-            sidebar_);
+            QIcon(QStringLiteral(":/icons/tile-%1.png").arg(id)), title, sidebar_);
         item->setData(Qt::UserRole, id);
         stack_->addWidget(panel);
     }
@@ -265,8 +264,12 @@ private:
     static void clear_layout(QLayout* layout) {
         QLayoutItem* item;
         while ((item = layout->takeAt(0)) != nullptr) {
-            if (QWidget* w = item->widget()) w->deleteLater();
-            if (QLayout* l = item->layout()) { clear_layout(l); delete l; }
+            if (QWidget* w = item->widget()) {
+                w->deleteLater();
+            } else if (QLayout* l = item->layout()) {
+                clear_layout(l);
+            }
+            // for a nested layout, the item is the layout itself
             delete item;
         }
     }
@@ -305,13 +308,13 @@ private:
 
     static void set_pill(QLabel* l, const QString& text, const QString& kind) {
         if (!l) return;
-        l->setText(text.toUpper());
+        l->setText(text);
         l->setObjectName(kind);   // "pill" | "pillOn" | "pillOff"
         repolish(l);
     }
 
     QGroupBox* group(const QString& title, QWidget* parent = nullptr) {
-        return new QGroupBox(title.toUpper(), parent ? parent : this);
+        return new QGroupBox(title, parent ? parent : this);
     }
 
     // ====================================================== now playing
@@ -334,9 +337,9 @@ private:
         body->setSpacing(4);
         auto* pills = new QHBoxLayout();
         pills->setSpacing(8);
-        now_player_pill_ = new QLabel("NO PLAYER", hero);
+        now_player_pill_ = new QLabel("No player", hero);
         now_player_pill_->setObjectName("pill");
-        now_state_pill_ = new QLabel("IDLE", hero);
+        now_state_pill_ = new QLabel("Idle", hero);
         now_state_pill_->setObjectName("pillOff");
         pills->addWidget(now_player_pill_);
         pills->addWidget(now_state_pill_);
@@ -375,11 +378,11 @@ private:
 
         auto* transport = new QHBoxLayout();
         transport->setSpacing(8);
-        now_prev_btn_ = new QPushButton("PREV", hero);
+        now_prev_btn_ = new QPushButton("Previous", hero);
         now_prev_btn_->setObjectName("transport");
-        now_play_btn_ = new QPushButton("PLAY", hero);
+        now_play_btn_ = new QPushButton("Play", hero);
         now_play_btn_->setObjectName("transportPrimary");
-        now_next_btn_ = new QPushButton("NEXT", hero);
+        now_next_btn_ = new QPushButton("Next", hero);
         now_next_btn_->setObjectName("transport");
         transport->addWidget(now_prev_btn_);
         transport->addWidget(now_play_btn_);
@@ -404,16 +407,19 @@ private:
         auto* sh = new QHBoxLayout(share);
         sh->setContentsMargins(18, 14, 18, 14);
         sh->setSpacing(12);
-        auto* share_text = new QVBoxLayout();
+        auto* share_text_widget = new QWidget(share);
+        share_text_widget->setStyleSheet("background: transparent;");
+        auto* share_text = new QVBoxLayout(share_text_widget);
+        share_text->setContentsMargins(0, 0, 0, 0);
         share_text->setSpacing(2);
-        auto* share_title = new QLabel("Share on Discord", share);
+        auto* share_title = new QLabel("Share on Discord", share_text_widget);
         share_title->setStyleSheet("font-weight: 700;");
         share_text->addWidget(share_title);
-        now_discord_pill_ = new QLabel("CHECKING DISCORD", share);
+        now_discord_pill_ = new QLabel("Checking Discord", share_text_widget);
         now_discord_pill_->setObjectName("pill");
         now_discord_pill_->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
         share_text->addWidget(now_discord_pill_);
-        sh->addLayout(share_text, 1);
+        sh->addWidget(share_text_widget, 1);
         now_sharing_toggle_ = new ui::ToggleSwitch(share);
         now_sharing_toggle_->setChecked(is_sharing ? is_sharing() : s_.discord_enabled());
         sh->addWidget(now_sharing_toggle_, 0, Qt::AlignVCenter);
@@ -468,7 +474,7 @@ private:
         const QString player_name = pm.player.name.isEmpty() ? pm.player.id : pm.player.name;
         if (now_player_pill_) {
             now_player_pill_->setText(has && !player_name.isEmpty()
-                                          ? player_name.toUpper() : QStringLiteral("NO PLAYER"));
+                                          ? player_name : QStringLiteral("No player"));
             repolish(now_player_pill_);
         }
         if (now_state_pill_) {
@@ -481,7 +487,7 @@ private:
         if (now_next_btn_) now_next_btn_->setEnabled(can_control);
         if (now_play_btn_) {
             now_play_btn_->setEnabled(can_control);
-            now_play_btn_->setText(m.playing ? "PAUSE" : "PLAY");
+            now_play_btn_->setText(m.playing ? "Pause" : "Play");
         }
         update_progress();
         refresh_now_stats();
@@ -568,8 +574,8 @@ private:
     }
 
     void refresh_cover_labels() {
-        if (now_cover_) now_cover_->setPixmap(cover_pixmap(132, 4));
-        if (preview_cover_) preview_cover_->setPixmap(cover_pixmap(60, 6));
+        if (now_cover_) now_cover_->setPixmap(cover_pixmap(132, 12));
+        if (preview_cover_) preview_cover_->setPixmap(cover_pixmap(60, 8));
     }
 
     // ====================================================== appearance
@@ -582,8 +588,8 @@ private:
         preview_card_ = new QFrame(page);
         preview_card_->setObjectName("discordPreview");
         preview_card_->setStyleSheet(
-            "#discordPreview { background-color: #1B1A17; border: 1px solid #2E2B26; border-radius: 6px; }"
-            "#discordPreview QLabel { background: transparent; color: #F1EDE4; }");
+            "#discordPreview { background-color: #232428; border: none; border-radius: 10px; }"
+            "#discordPreview QLabel { background: transparent; color: #F2F3F5; }");
         auto* ph = new QHBoxLayout(preview_card_);
         ph->setContentsMargins(18, 16, 18, 16);
         ph->setSpacing(14);
@@ -594,12 +600,12 @@ private:
         pv->setSpacing(1);
         preview_listening_ = new QLabel("LISTENING TO", preview_card_);
         preview_listening_->setStyleSheet(
-            "color: #EF5B34; font-family: monospace; font-size: 9px; font-weight: 700; letter-spacing: 1px;");
+            "color: #8FC2FF; font-size: 9px; font-weight: 700; letter-spacing: 0.6px;");
         preview_title_ = new QLabel("Nothing playing", preview_card_);
         preview_title_->setStyleSheet(
-            "color: #F1EDE4; font-size: 14px; font-weight: 700;");
+            "color: #F2F3F5; font-size: 14px; font-weight: 700;");
         preview_sub_ = new QLabel(QString(), preview_card_);
-        preview_sub_->setStyleSheet("color: #A9A295; font-family: monospace; font-size: 10px;");
+        preview_sub_->setStyleSheet("color: #B5B8C0; font-size: 11px;");
         pv->addWidget(preview_listening_);
         pv->addWidget(preview_title_);
         pv->addWidget(preview_sub_);
@@ -613,8 +619,8 @@ private:
         preview_bar_->setTextVisible(false);
         preview_bar_->setFixedHeight(4);
         preview_bar_->setStyleSheet(
-            "QProgressBar { background-color: #2E2B26; border: none; border-radius: 1px; }"
-            "QProgressBar::chunk { background-color: #EF5B34; border-radius: 1px; }");
+            "QProgressBar { background-color: #3A3C42; border: none; border-radius: 2px; }"
+            "QProgressBar::chunk { background-color: #8FC2FF; border-radius: 2px; }");
         right->addWidget(preview_bar_);
         right->addStretch(1);
         ph->addLayout(right);
@@ -628,7 +634,7 @@ private:
         theme_row->setSpacing(8);
         theme_buttons_.clear();
         for (const auto& [key, label] : QVector<QPair<QString, QString>>{
-                 {"system", "SYSTEM"}, {"light", "LIGHT"}, {"dark", "DARK"}}) {
+                 {"system", "System"}, {"light", "Light"}, {"dark", "Dark"}}) {
             auto* b = new QPushButton(label, theme_group);
             b->setObjectName("seg");
             b->setCheckable(true);
@@ -651,8 +657,8 @@ private:
         auto* accent_label = new QLabel("Accent color", theme_group);
         accent_label->setMinimumWidth(110);
         accent_row->addWidget(accent_label);
-        accent_presets_ = {"#EF5B34", "#E9B44C", "#7FA88B", "#5B8DEF",
-                           "#B07CF6", "#E56B9F", "#5CC8C2", "#D9D3C5"};
+        accent_presets_ = {"#2F7CF6", "#5856D6", "#30B0C7", "#34C759",
+                           "#FF9500", "#FF2D55", "#AF52DE", "#FF3B30"};
         const QString current = s_.accent_color().toUpper();
         for (const QString& hex : accent_presets_) {
             auto* sw = new QPushButton(theme_group);
@@ -971,7 +977,7 @@ private:
             icon->setAlignment(Qt::AlignCenter);
             const QString icon_path = player_icon_path ? player_icon_path(id) : QString();
             if (!icon_path.isEmpty())
-                icon->setPixmap(ui::rounded_pixmap(QPixmap(icon_path), 34, 4));
+                icon->setPixmap(ui::rounded_pixmap(QPixmap(icon_path), 34, 8));
             else
                 icon->setPixmap(ui::placeholder_cover(34, QColor(s_.accent_color())));
             row->addWidget(icon);
@@ -1642,11 +1648,11 @@ private:
         h->addWidget(logo);
         auto* hv = new QVBoxLayout();
         hv->setSpacing(2);
-        auto* name = new QLabel(brand::name().toLower(), hero);
-        name->setStyleSheet("font-size: 24pt; font-weight: 800; letter-spacing: -0.6px;");
+        auto* name = new QLabel(brand::name(), hero);
+        name->setStyleSheet("font-size: 22pt; font-weight: 700; letter-spacing: -0.4px;");
         hv->addWidget(name);
-        auto* ver = new QLabel("VERSION " + brand::version() + " / MIT LICENCE", hero);
-        ver->setObjectName("sidebarVersion");
+        auto* ver = new QLabel("Version " + brand::version() + "  ·  MIT licence", hero);
+        ver->setObjectName("muted");
         hv->addWidget(ver);
         auto* desc = new QLabel(
             "Shows what you're listening to on your Discord profile. Nowcast watches "

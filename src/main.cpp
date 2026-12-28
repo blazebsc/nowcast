@@ -40,7 +40,7 @@ int main(int argc, char** argv) {
             else app.open_settings_q();
             // let the dialog show
             QEventLoop loop;
-            QTimer::singleShot(1400, &loop, &QEventLoop::quit);   // let covers fetch
+            QTimer::singleShot(2200, &loop, &QEventLoop::quit);   // let covers fetch
             loop.exec();
             QWidget* dialog = nullptr;
             for (QWidget* widget : QApplication::allWidgets())

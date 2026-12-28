@@ -41,6 +41,7 @@ class Application : public QObject {
 public:
     explicit Application(int& argc, char** argv) : QObject() {
         app_ = new QApplication(argc, argv);
+        ui::theme::apply_base_font(app_);
         QApplication::setApplicationName(brand::name());
         QApplication::setApplicationDisplayName(brand::name());
         QApplication::setOrganizationName(brand::kSlug);

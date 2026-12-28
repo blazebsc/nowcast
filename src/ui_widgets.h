@@ -16,8 +16,8 @@
 
 namespace ui {
 
-// Flat switch: rounded-square track, square knob. Checked = on. Reads the
-// theme colours from application properties set by ui::theme::apply().
+// Soft pill switch with a white round knob. Checked = on. Reads the theme
+// colours from application properties set by ui::theme::apply().
 class ToggleSwitch : public QAbstractButton {
     Q_OBJECT
     Q_PROPERTY(qreal knob READ knob WRITE setKnob)
@@ -25,11 +25,11 @@ public:
     explicit ToggleSwitch(QWidget* parent = nullptr) : QAbstractButton(parent) {
         setCheckable(true);
         setCursor(Qt::PointingHandCursor);
-        setFixedSize(40, 22);
+        setFixedSize(42, 24);
         setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         connect(this, &QAbstractButton::toggled, this, [this](bool on) {
             auto* anim = new QPropertyAnimation(this, "knob", this);
-            anim->setDuration(130);
+            anim->setDuration(140);
             anim->setStartValue(knob_);
             anim->setEndValue(on ? 1.0 : 0.0);
             anim->setEasingCurve(QEasingCurve::OutCubic);
@@ -40,33 +40,27 @@ public:
     qreal knob() const { return knob_; }
     void setKnob(qreal v) { knob_ = v; update(); }
 
-    QSize sizeHint() const override { return {40, 22}; }
+    QSize sizeHint() const override { return {42, 24}; }
 
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
         const QColor accent(qApp->property("theme_accent").toString());
-        const QColor accent_text(qApp->property("theme_accent_text").toString());
-        const QColor border(qApp->property("theme_border_strong").toString());
-        const QColor muted(qApp->property("theme_text_muted").toString());
-        const QColor elevated(qApp->property("theme_elevated").toString());
-        const QColor track = mix(elevated, accent, knob_);
-        QColor edge = mix(border, accent, knob_);
-        if (!isEnabled()) edge.setAlpha(110);
-        p.setPen(QPen(edge, 1));
-        p.setBrush(track);
-        p.drawRoundedRect(QRectF(0.5, 0.5, width() - 1, height() - 1), 3, 3);
-        const QColor knob_color = mix(muted, accent_text, knob_);
-        const qreal d = height() - 8;
-        const qreal x = 4 + knob_ * (width() - 8 - d);
+        const QColor dark = qApp->property("theme_dark").toBool() ? QColor("#3A3A3E") : QColor("#D1D1D6");
+        if (!isEnabled()) { p.setOpacity(0.5); }
+        const qreal r = height() / 2.0;
         p.setPen(Qt::NoPen);
-        p.setBrush(knob_color);
-        p.drawRoundedRect(QRectF(x, 4, d, d), 2, 2);
+        p.setBrush(mix(dark, accent, knob_));
+        p.drawRoundedRect(QRectF(0, 1, width(), height() - 2), r, r);
+        const qreal d = height() - 6;
+        const qreal x = 3 + knob_ * (width() - 6 - d);
+        p.setBrush(QColor("#FFFFFF"));
+        p.drawEllipse(QRectF(x, 3, d, d));
         if (hasFocus()) {
             p.setPen(QPen(accent, 1.5));
             p.setBrush(Qt::NoBrush);
-            p.drawRoundedRect(rect().adjusted(1, 1, -1, -1), 4, 4);
+            p.drawRoundedRect(rect().adjusted(1, 1, -1, -1), r, r);
         }
     }
     void keyPressEvent(QKeyEvent* e) override {
@@ -84,22 +78,13 @@ private:
     qreal knob_ = 0.0;
 };
 
-// Styled labels / cards ------------------------------------------------------
-
-inline QLabel* label(const QString& text, const char* role = nullptr, QWidget* parent = nullptr) {
-    auto* l = new QLabel(text, parent);
-    if (role) l->setObjectName(QString::fromLatin1(role));
-    return l;
-}
+// Styled labels / helpers ----------------------------------------------------
 
 inline QWidget* page_header(const QString& title, const QString& subtitle, QWidget* parent) {
     auto* box = new QWidget(parent);
     auto* v = new QVBoxLayout(box);
     v->setContentsMargins(0, 0, 0, 0);
-    v->setSpacing(3);
-    auto* eyebrow = new QLabel(QStringLiteral("NOWCAST / %1").arg(title.toUpper()), box);
-    eyebrow->setObjectName("pageEyebrow");
-    v->addWidget(eyebrow);
+    v->setSpacing(2);
     auto* t = new QLabel(title, box);
     t->setObjectName("pageTitle");
     v->addWidget(t);
@@ -110,10 +95,6 @@ inline QWidget* page_header(const QString& title, const QString& subtitle, QWidg
         v->addWidget(s);
     }
     v->addSpacing(8);
-    auto* rule = new QFrame(box);
-    rule->setObjectName("rule");
-    rule->setFixedHeight(1);
-    v->addWidget(rule);
     return box;
 }
 
@@ -129,18 +110,18 @@ inline QFrame* stat_card(const QString& label_text, QLabel*& value_out, QWidget*
     f->setObjectName("statCard");
     auto* v = new QVBoxLayout(f);
     v->setContentsMargins(16, 14, 16, 14);
-    v->setSpacing(2);
+    v->setSpacing(1);
     value_out = new QLabel(QStringLiteral("0"), f);
     value_out->setObjectName("statValue");
     v->addWidget(value_out);
-    auto* l = new QLabel(label_text.toUpper(), f);
+    auto* l = new QLabel(label_text, f);
     l->setObjectName("statLabel");
     v->addWidget(l);
     return f;
 }
 
-// Scale-and-crop a pixmap to a square with a small corner radius (or a circle).
-inline QPixmap rounded_pixmap(const QPixmap& src, int size, int radius = 4, bool circle = false) {
+// Scale-and-crop a pixmap to a square with rounded corners (or a circle).
+inline QPixmap rounded_pixmap(const QPixmap& src, int size, int radius = 8, bool circle = false) {
     QPixmap out(size, size);
     out.fill(Qt::transparent);
     if (src.isNull()) return out;
@@ -156,20 +137,21 @@ inline QPixmap rounded_pixmap(const QPixmap& src, int size, int radius = 4, bool
     return out;
 }
 
-// Placeholder square: accent-tinted tile with the app mark centred.
+// Placeholder square: soft panel with the app mark centred.
 inline QPixmap placeholder_cover(int size, const QColor& tint) {
     QPixmap out(size, size);
     out.fill(Qt::transparent);
     QPainter p(&out);
     p.setRenderHint(QPainter::Antialiasing, true);
     QColor bg = tint;
-    bg.setAlpha(26);
-    p.setPen(QPen(QColor(tint.red(), tint.green(), tint.blue(), 80), 1));
+    bg.setAlpha(24);
+    p.setPen(Qt::NoPen);
     p.setBrush(bg);
-    p.drawRoundedRect(QRectF(0.5, 0.5, size - 1, size - 1), 4, 4);
+    p.drawRoundedRect(QRectF(0, 0, size, size), size * 0.1, size * 0.1);
     const QIcon icon(":/icons/app-icon.png");
-    const int glyph = int(size * 0.46);
-    icon.paint(&p, QRect((size - glyph) / 2, (size - glyph) / 2, glyph, glyph));
+    const int glyph = int(size * 0.5);
+    icon.paint(&p, QRect((size - glyph) / 2, (size - glyph) / 2, glyph, glyph),
+               Qt::AlignCenter, QIcon::Normal, QIcon::On);
     return out;
 }
 

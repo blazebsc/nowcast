@@ -32,6 +32,17 @@
     <file alias="switch-on.png">icons/switch-on.png</file>
     <file alias="switch-off-light.png">icons/switch-off-light.png</file>
     <file alias="switch-on-light.png">icons/switch-on-light.png</file>
+    <file alias="tile-nowplaying.png">icons/tile-nowplaying.png</file>
+    <file alias="tile-appearance.png">icons/tile-appearance.png</file>
+    <file alias="tile-discord.png">icons/tile-discord.png</file>
+    <file alias="tile-players.png">icons/tile-players.png</file>
+    <file alias="tile-metadata.png">icons/tile-metadata.png</file>
+    <file alias="tile-services.png">icons/tile-services.png</file>
+    <file alias="tile-statistics.png">icons/tile-statistics.png</file>
+    <file alias="tile-general.png">icons/tile-general.png</file>
+    <file alias="tile-advanced.png">icons/tile-advanced.png</file>
+    <file alias="tile-language.png">icons/tile-language.png</file>
+    <file alias="tile-about.png">icons/tile-about.png</file>
     <file alias="icon-nowplaying.png">icons/icon-nowplaying.png</file>
     <file alias="icon-nowplaying-a.png">icons/icon-nowplaying-a.png</file>
     <file alias="icon-statistics.png">icons/icon-statistics.png</file>
