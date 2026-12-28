@@ -65,7 +65,12 @@ inline Palette palette(Theme t, bool system_is_dark = true,
 }
 
 inline bool system_is_dark() {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     return QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+#else
+    // Qt < 6.5 has no colorScheme(); fall back to the window colour lightness.
+    return QGuiApplication::palette().color(QPalette::Window).lightness() < 128;
+#endif
 }
 
 inline QString stylesheet(const Palette& p) {

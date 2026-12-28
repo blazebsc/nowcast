@@ -51,11 +51,13 @@ public:
         i18n_.apply(settings_->language());
         ui::theme::apply(app_, ui::theme::theme_from_setting(settings_->app_theme()),
                          settings_->accent_color());
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
         connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,
                 this, [this](Qt::ColorScheme) {
                     if (theme_mode_ == ui::ThemeMode::System)
                         apply_theme(theme_mode_);
                 });
+#endif
         theme_mode_ = ui::theme_from_string(settings_->ui_theme());
         apply_theme(theme_mode_);
 
