@@ -99,8 +99,8 @@ private slots:
             if (changed.contains("PlaybackStatus")) {
                 it.value().media.playing = changed.value("PlaybackStatus").toString() == u"Playing";
                 it.value().has_media_state = true;
-                // avoid a stale paused position when playback resumes
-                if (it.value().media.playing) refresh_position(it.value(), /*force=*/true);
+                // exact position on every state change (resume or pause)
+                refresh_position(it.value(), /*force=*/true);
             }
             if (changed.contains("Rate")) it.value().media.rate = changed.value("Rate").isValid() ? changed.value("Rate").toDouble() : 1.0;
             emit_media(it.value());
@@ -155,7 +155,8 @@ private:
             p.media = parse_metadata(p.info, initial.value("Metadata"));
             p.media.playing = initial.value("PlaybackStatus").toString() == u"Playing";
             p.media.rate = initial.value("Rate").isValid() ? initial.value("Rate").toDouble() : 1.0;
-            if (p.media.playing) refresh_position(p);
+            // read Position even when initially paused, so paused media gets a full range
+            refresh_position(p, /*force=*/true);
             p.has_media_state = true;
         }
         players_.insert(owner, p);

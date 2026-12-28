@@ -208,6 +208,11 @@ private:
         if (!small_text_buf_.isEmpty()) p.smallImageText = small_text_buf_.constData();
         if (f.has_start) p.startTimestamp = f.start_timestamp;
         if (f.has_end) p.endTimestamp = f.end_timestamp;
+        qCDebug(logPresence) << "publish timestamps: start" << f.has_start << f.start_timestamp
+                            << "end" << f.has_end << f.end_timestamp
+                            << "len" << m.length_ms.value_or(-1)
+                            << "pos" << m.position_ms.value_or(-1)
+                            << "playing" << m.playing;
         for (int i = 0; i < f.button_count && i < 2; ++i) {
             button_label_buf_[i] = f.button_label[i].toUtf8();
             button_url_buf_[i] = f.button_url[i].toUtf8();

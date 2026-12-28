@@ -45,7 +45,7 @@ struct FormattedPresence {
     QString large_image_link;     // album/song URL → assets.large_url (click target)
     QString large_image_text;
     QString small_image;          // player badge URL → assets.small_image
-    QString small_image_text;     // "Playing" / "Paused" → assets.small_text
+    QString small_image_text;     // player name (or Playing/Paused) → assets.small_text
     QString button_label[2];
     QString button_url[2];
     int button_count = 0;
@@ -130,10 +130,12 @@ inline FormattedPresence format_presence(const settings::SettingsManager& s,
     else if (large_fallback_url.size() > 0 && s.show_cover_in_status())
         f.large_image = large_fallback_url;
     if (album && !album->album_url.isEmpty()) f.large_image_link = album->album_url;
-    // small badge in the corner of the cover: the player logo, with a state tooltip
+    // small badge in the corner of the cover: the player logo, tooltip = player name
     if (!small_image_url.isEmpty()) {
         f.small_image = small_image_url;
-        f.small_image_text = m.playing ? QStringLiteral("Playing") : QStringLiteral("Paused");
+        f.small_image_text = !m.player_name.isEmpty()
+            ? m.player_name
+            : (m.playing ? QStringLiteral("Playing") : QStringLiteral("Paused"));
     }
     const QString text_type = s.image_text_type();
     QString image_label;

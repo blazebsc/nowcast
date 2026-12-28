@@ -23,9 +23,9 @@ its listening statistics on your own machine.
 - Display options: profile text (artist, song title, player name or "Music"),
   artist and album prefixes, single-line title and artist, the album line under
   the status (or player name or hidden), a small player logo badge on the cover
-  with a Playing/Paused tooltip (the player's Discord large image is the
-  fallback when a track has no cover), timestamps including the full range for
-  paused media, and a timeout for paused media.
+  whose hover text is the player name (the player's Discord large image is
+  the fallback when a track has no cover), a progress bar from timestamps
+  including the full range for paused media, and a timeout for paused media.
 - Updates go through a sliding-window rate limiter
   (`presence_update_limiter_count` per `presence_update_limiter_time_frame`
   ms). The newest track state waits in a queue and is sent when allowed.

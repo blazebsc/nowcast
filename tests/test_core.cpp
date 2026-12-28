@@ -295,16 +295,21 @@ static void test_presence(TempRoot& root) {
     CHECK_STR(f.large_image_link, "https://album");
     CHECK_STR(f.large_image_text, "Album");
     CHECK_STR(f.small_image, "");
-    // small player badge with a Playing / Paused tooltip
+    // small player badge, tooltip is the player name
     presence::FormattedPresence badge =
         presence::format_presence(s, m, album, now, "https://player-icon", "https://player-large");
     CHECK_STR(badge.small_image, "https://player-icon");
-    CHECK_STR(badge.small_image_text, "Playing");
+    CHECK_STR(badge.small_image_text, "Spotify");
     CHECK_STR(badge.large_image, "https://cover");
     media::Media badge_paused = m;
     badge_paused.playing = false;
     CHECK_STR(presence::format_presence(s, badge_paused, album, now,
-                                        "https://player-icon").small_image_text, "Paused");
+                                        "https://player-icon").small_image_text, "Spotify");
+    // unnamed players still get a state tooltip
+    media::Media anonymous = m;
+    anonymous.player_name.clear();
+    CHECK_STR(presence::format_presence(s, anonymous, album, now,
+                                        "https://player-icon").small_image_text, "Playing");
     // player large image is the fallback when there is no cover art
     CHECK_STR(presence::format_presence(s, m, std::nullopt, now, {},
                                         "https://player-large").large_image,
