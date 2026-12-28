@@ -1,4 +1,4 @@
-// ui::theme — Nowcast's look: dark/light/system themes with a configurable
+// ui::theme: Nowcast's look, dark/light/system themes with a configurable
 // accent colour, applied as one application-wide stylesheet.
 #pragma once
 

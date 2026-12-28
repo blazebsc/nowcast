@@ -1,4 +1,4 @@
-// stats::StatsService — local listening statistics ("Nowcast Wrapped").
+// stats::StatsService: local listening statistics.
 // Accumulates listening time per day, artist and track while media is playing
 // and persists a compact JSON file in the config directory. Nothing leaves
 // the machine.

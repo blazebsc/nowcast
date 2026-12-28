@@ -1,4 +1,4 @@
-// ungive::media::edits — data-driven metadata edit engine.
+// ungive::media::edits: data-driven metadata edit engine.
 //
 // The exact preset catalog extracted from the original binary (raw filters,
 // repair replacements, recommended and optional replacements, constants and

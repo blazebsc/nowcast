@@ -113,7 +113,7 @@ def main():
     global IDENTITY
     IDENTITY = args.identity
     player = FakePlayer(bus, "/org/mpris/MediaPlayer2", args.art_url)
-    print(f"serving {name} — Ctrl+C to stop", flush=True)
+    print(f"serving {name} (Ctrl+C to stop)", flush=True)
 
     def cycle():
         player.cycle()

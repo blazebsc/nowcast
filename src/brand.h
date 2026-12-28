@@ -7,7 +7,7 @@
 namespace brand {
 
 inline constexpr auto kName = "Nowcast";
-inline constexpr auto kVersion = "0.5.0";
+inline constexpr auto kVersion = "0.5.1";
 inline constexpr auto kSlug = "nowcast";
 inline constexpr auto kTagline = "Broadcast what you're listening to on Discord.";
 inline constexpr auto kRepoUrl = "https://github.com/blazebsc/nowcast";

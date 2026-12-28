@@ -1,7 +1,7 @@
-// api::music — cover art / album links from the same public APIs the original
-// uses (recovered classes: api::music::AbstractApi, AbstractHttpJsonApi,
-// DeezerApi, ITunesApi, SpotifyApi, TidalApi, MemoizedApi;
-// api::oauth2::OAuth2Api feeding SpotifyAuthApi/TidalAuthApi).
+// api::music: cover art and album links from public music APIs. The original
+// used api::music::{AbstractApi, AbstractHttpJsonApi, DeezerApi, ITunesApi,
+// SpotifyApi, TidalApi, MemoizedApi} and api::oauth2::OAuth2Api feeding
+// SpotifyAuthApi and TidalAuthApi.
 //
 // v1 deviations: callback-based fetches with per-request state instead of a
 // shared result signal; Spotify/TIDAL use the user's own credentials
@@ -48,7 +48,7 @@ public:
 
 } // namespace music
 
-// api::oauth2::OAuth2Api — client-credentials token management
+// api::oauth2::OAuth2Api: client-credentials token management
 // (feeds the original's SpotifyAuthApi / TidalAuthApi)
 namespace oauth2 {
 
@@ -127,7 +127,7 @@ private:
 
 namespace music {
 
-// api::music::SpotifyApi — requires the user's own credentials
+// api::music::SpotifyApi: requires the user's own credentials
 // (the original disabled this by default in 2.3.6 for the same reason)
 class SpotifyApi : public AbstractApi {
 public:
@@ -194,7 +194,7 @@ private:
     int cover_size_;
 };
 
-// api::music::TidalApi — user's own credentials; OpenAPI v2 search
+// api::music::TidalApi: user's own credentials; OpenAPI v2 search
 class TidalApi : public AbstractApi {
 public:
     TidalApi(const QString& client_id, const QString& client_secret, int cover_size = 640)
@@ -264,7 +264,7 @@ private:
     int cover_size_;
 };
 
-// api::music::DeezerApi — https://api.deezer.com/search/album
+// api::music::DeezerApi: https://api.deezer.com/search/album
 class DeezerApi : public AbstractApi {
 public:
     explicit DeezerApi(int cover_size = 500) : cover_size_(cover_size) {}
@@ -337,7 +337,7 @@ private:
     int cover_size_;
 };
 
-// api::music::ITunesApi — https://itunes.apple.com/search
+// api::music::ITunesApi: https://itunes.apple.com/search
 class ITunesApi : public AbstractApi {
 public:
     explicit ITunesApi(int cover_size = 200) : cover_size_(cover_size) {}
@@ -408,7 +408,7 @@ private:
     int cover_size_;
 };
 
-// api::music::MemoizedApi — in-memory cache over a backend
+// api::music::MemoizedApi: in-memory cache over a backend
 // (original persists with minimum_cache_duration_seconds)
 class MemoizedApi : public AbstractApi {
 public:

@@ -1,4 +1,4 @@
-// presence formatting + rate limiting — pure logic shared by DiscordPresence
+// presence formatting and rate limiting, pure logic shared by DiscordPresence
 // and the settings preview (no discord-rpc dependency, unit-testable).
 #pragma once
 

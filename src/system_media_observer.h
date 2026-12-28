@@ -1,4 +1,4 @@
-// media::SystemMediaObserver — watches all MPRIS players on the session bus.
+// media::SystemMediaObserver: watches all MPRIS players on the session bus.
 // Mirrors the original's MPRIS-based detection (mpris::Mpris::subscribe_to_player,
 // media::SystemMediaObserver::Impl::observe_loop).
 #pragma once
@@ -83,7 +83,7 @@ private slots:
     }
 
     void on_properties_changed(const QDBusMessage& msg) {
-        // msg.service() is the sender's UNIQUE name — players_ is keyed by it
+        // msg.service() is the sender's UNIQUE name; players_ is keyed by it
         const QString owner = msg.service();
         if (msg.arguments().size() < 2) return;
         const QString iface = msg.arguments().at(0).toString();
@@ -120,7 +120,7 @@ private slots:
 private:
     struct Player {
         PlayerInfo info;
-        QString owner;               // unique bus name (":1.123") — the map key
+        QString owner;               // unique bus name (":1.123"), the map key
         Media media;
         bool has_media_state = false;
     };

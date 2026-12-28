@@ -1,4 +1,4 @@
-// ui::Tray — tray icon reflecting presence activity, with a richer menu:
+// ui::Tray: tray icon reflecting presence activity, with a richer menu:
 // now playing line, transport controls, per-player toggles, sharing, settings.
 #pragma once
 
@@ -69,7 +69,7 @@ public:
             now_action_->setText("Nothing playing");
             now_action_->setIcon(QIcon(":/icons/app-icon.png"));
         } else {
-            now_action_->setText(artist.isEmpty() ? title : title + " — " + artist);
+            now_action_->setText(artist.isEmpty() ? title : title + " · " + artist);
             now_action_->setIcon(icon_path.isEmpty() ? QIcon(":/icons/app-icon.png")
                                                      : QIcon(icon_path));
         }
@@ -82,9 +82,9 @@ public:
 public slots:
     void set_state(TrayState state) {
         setIcon(tray_icon(state));
-        if (state == TrayState::Active) setToolTip("Nowcast — sharing media");
-        else if (state == TrayState::Idle) setToolTip("Nowcast — waiting for media");
-        else setToolTip("Nowcast — sharing disabled");
+        if (state == TrayState::Active) setToolTip("Nowcast: sharing media");
+        else if (state == TrayState::Idle) setToolTip("Nowcast: waiting for media");
+        else setToolTip("Nowcast: sharing disabled");
     }
 
 signals:

@@ -1,4 +1,4 @@
-// presence::DiscordPresence — consumer that pushes presence via the author's
+// presence::DiscordPresence: consumer that pushes presence via the author's
 // own discord-rpc fork (the exact library the original links: multi-client
 // support, activity type, status display type, buttons, image URLs).
 //
@@ -96,7 +96,7 @@ public:
         app_id_ = id;
         if (discord_disabled_for_process()) return;
         // never shut down the RPC connection synchronously inside a DBus
-        // callback — defer to the event loop
+        // callback, defer to the event loop
         QTimer::singleShot(0, this, [this] { reconnect(); });
     }
 

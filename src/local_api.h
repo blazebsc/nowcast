@@ -1,4 +1,4 @@
-// local_api::Server — the original runs a small cpp-httplib server on
+// local_api::Server: the original runs a small cpp-httplib server on
 // 127.0.0.1 in a port range, saves the port to port.txt, and uses it for
 // single-instance handling ("/_internal/show_on_launch") and status queries.
 // Same library (vendored), same endpoints.

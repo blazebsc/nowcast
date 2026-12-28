@@ -1,75 +1,85 @@
 # Nowcast
 
-**Broadcast what you're listening to on Discord.**
+Shows what you're listening to on Discord.
 
-Nowcast is a Linux desktop app that shows the track you're playing in your Discord
-status. It watches any MPRIS media player, cleans up messy metadata with
-configurable presets, finds album art through public music APIs and publishes a
-customizable Discord Rich Presence — with a modern settings UI, per-player
-branding, a live preview, transport controls and local listening statistics.
+Nowcast is a Linux desktop app that tracks whatever is playing in your MPRIS
+media player, cleans up the metadata, finds album art and publishes a Discord
+Rich Presence. It lives in the tray, comes with a settings window, and keeps
+its listening statistics on your own machine.
 
 ![Now Playing](docs/screenshot-nowplaying.png)
 
-## Features
+## What it does
 
-**Presence**
-- Detects every MPRIS player on the session bus (connect/disconnect watching,
-  live position extrapolation, seek detection), preprocessed per the
-  [media-players spec](https://github.com/music-presence/media-players)
-- Discord Rich Presence via the `ungive/discord-rpc` fork (multi-client):
-  LISTENING activity, album cover, clickable cover linking to the album/song,
-  configurable profile display text (artist / song title / player name / music),
-  artist & album line prefixes, single-line title, the line under the status
-  (player name by default, or album name / hidden), progress-bar timestamps
-  (frozen when paused), song link + custom buttons, paused-media duration limit
-- Presence update rate limiter (`presence_update_limiter_count` per
-  `presence_update_limiter_time_frame` ms, sliding window; latest state queued
-  and flushed when allowed)
-- Per-player Discord application IDs so Discord shows "Listening to Riff",
-  "Listening to Spotify", etc. (from the players database)
-- Transport controls (Previous / Play-Pause / Next) in the Now Playing panel
-  and tray menu
+### Discord presence
 
-**Metadata pipeline**
-- Data-driven filter/repair/replacement engine over the embedded preset JSON:
-  raw filters, repair replacements, recommended and optional replacements,
-  regex constants, examples, per-player and per-platform scoping. Settings use
-  `disabled_edits` / `enabled_optional_edits` id lists
-- Custom user regex edits per attribute (title/artist/album/album artist)
-- "Test edits" box in the Metadata panel to try rules against sample metadata
+- Watches every MPRIS player on the session bus, including players that start
+  or stop while the app is running. Positions are extrapolated between DBus
+  updates and seeks are detected.
+- Publishes through the `ungive/discord-rpc` fork, so several Discord clients
+  are covered at once. The activity uses Discord's LISTENING type.
+- Shows the album cover from the music APIs and links it to the album or song
+  page. A song link button and one custom button are optional.
+- Display options: profile text (artist, song title, player name or "Music"),
+  artist and album prefixes, single-line title and artist, the line under the
+  status (player name by default, album name, or hidden), timestamps with a
+  frozen bar for paused media, and a timeout for paused media.
+- Updates go through a sliding-window rate limiter
+  (`presence_update_limiter_count` per `presence_update_limiter_time_frame`
+  ms). The newest track state waits in a queue and is sent when allowed.
+- Well-known players use their own Discord application ID, which is what makes
+  the card say "Listening to Riff" instead of the default app name.
+- Previous, Play/Pause and Next buttons in the Now Playing panel talk to the
+  active player over MPRIS. The tray menu has the same three actions.
 
-**Players**
-- Well-known player database from
+### Metadata edits
+
+- Filters, repairs, recommended and optional replacements are read from the
+  embedded preset JSON. Each rule carries its own regex, constants, example,
+  player scope and platform scope.
+- Settings store the original `disabled_edits` and `enabled_optional_edits`
+  id lists.
+- Custom regex edits can be added per attribute (title, artist, album, album
+  artist).
+- The Test edits box runs sample metadata through the active filters and
+  edits and shows what would be shared.
+
+### Players and artwork
+
+- Player names, Discord application IDs and icons come from
   [`music-presence/media-players`](https://github.com/music-presence/media-players)
-  (MIT): display names, per-player Discord app IDs, and v3
-  `experimental.lin_mpris_identity` matchers (service + Identity/DesktopEntry)
-  for browser-hosted players (VacuumTube, Cider, YouTube Music, ampcast, …),
-  with qualified matchers taking priority over plain identifiers
-- Player icons (`tray-menu` / `logo-128`) downloaded, md5-verified and cached;
-  shown in the tray menu and the Players panel
-- Per-player settings: enable/disable and display-as name; live player search
+  (MIT). The v3 `experimental.lin_mpris_identity` matchers identify
+  browser-hosted players such as VacuumTube, Cider, YouTube Music and ampcast
+  by service name plus Identity or DesktopEntry.
+- Icons (`tray-menu` and `logo-128`) are downloaded, checked against their md5
+  and cached in the config directory.
+- Each player can be disabled or given a custom display name. The Players
+  panel has a live search box.
+- Covers and album links come from Deezer and iTunes at the chosen size
+  (56, 200, 500 or 1000 px output). Spotify and TIDAL are optional and use
+  client credentials you supply.
+- Local `file://` covers are uploaded through the loon protocol when a proxy
+  is configured. The client derives URLs with HMAC-SHA256, answers the
+  server's upload requests and pins the bundled proxy certificate.
 
-**Cover art**
-- Album covers and song links from Deezer and iTunes (preferred size honored:
-  56/200 → 250/500/1000), optional Spotify and TIDAL APIs with your own
-  client credentials (client-credentials OAuth flow), and an independent
-  implementation of the loon cover-proxy protocol (server-driven uploads,
-  HMAC URL derivation, pinned proxy CA) for local `file://` covers
+### The app
 
-**App**
-- Settings UI with a branded sidebar: Now Playing, Appearance, Discord,
-  Players, Metadata, Services, Statistics, General, Advanced, Language, About
-- Light / dark / system themes plus configurable accent colour
-- Live Discord-card preview using the same formatter as the real presence
-- Local listening statistics (today / week / all time, plays, top artists and
-  tracks, 14-day chart) stored only on your machine in `stats.json`
-- Local HTTP API (`/ping`, `/status`, `/_internal/show_on_launch`,
-  `/_internal/open_settings`) on 127.0.0.1 with port file, used for
-  single-instance hand-off and status reporting
-- Tray icon (3 states), now-playing line, transport controls, per-player
-  menu with icons, sharing toggle
-- 35 languages compiled from the MIT translations repository
-- News popups and an informational update check against the upstream release
+- Settings panels: Now Playing, Appearance, Discord, Players, Metadata,
+  Services, Statistics, General, Advanced, Language, About.
+- Light, dark and system themes, with eight accent colours and a custom colour
+  picker.
+- The Appearance preview is rendered by the same formatter as the real
+  presence.
+- Statistics: listening time for today, this week and all time, play counts,
+  top artists and tracks, and a 14-day chart. Stored in `stats.json`, not
+  uploaded.
+- Local HTTP API on 127.0.0.1 with a port file: `/ping`, `/status`,
+  `/_internal/show_on_launch` and `/_internal/open_settings`. Launching the
+  app a second time opens the settings in the running instance.
+- Tray icon with three states, the current track, transport actions, per
+  player entries and a sharing toggle.
+- 35 interface languages built from the MIT translations repository.
+- News popups and an update check that reports the latest upstream release.
 
 ## Screenshots
 
@@ -81,19 +91,23 @@ branding, a live preview, transport controls and local listening statistics.
 |---|---|
 | ![Players](docs/screenshot-players.png) | ![Metadata](docs/screenshot-metadata.png) |
 
-## Build & run
+## Build and run
 
 Requires Qt 6 (Core, Gui, Widgets, DBus, Network, WebSockets), CMake and a
-C++20 compiler. CMake and ninja/make are the only build tools.
+C++20 compiler.
 
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-ctest --test-dir build --output-on-failure   # core + headless MPRIS e2e tests
+ctest --test-dir build --output-on-failure   # core tests + headless MPRIS e2e
 ./build/nowcast                              # sits in the tray, waits for media
 ```
 
-The discord-rpc fork, rapidjson and cpp-httplib are vendored in `thirdparty/`.
+On Debian or Ubuntu the packages are `qt6-base-dev qt6-websockets-dev
+libgl1-mesa-dev cmake ninja-build g++`. The tests also need `dbus`,
+`python3`, `python3-dbus` and `python3-gi`.
+
+The discord-rpc fork, rapidjson and cpp-httplib live in `thirdparty/`.
 
 ### Test without a music player
 
@@ -104,59 +118,57 @@ journalctl --user -f | grep nowcast           # logs (Qt logs go to journald)
 ./build/nowcast --version
 ```
 
-Environment overrides for development/tests:
+Environment overrides for development and tests:
 
 | Variable | Effect |
 |---|---|
-| `NOWCAST_CONFIG_DIR` | override the config directory |
+| `NOWCAST_CONFIG_DIR` | config directory instead of `~/.config/nowcast` |
 | `NOWCAST_DISABLE_DISCORD` | do not connect to a real Discord client |
-| `NOWCAST_PLAYERS_URL` | override `players.json` URL, or `off` to disable fetching |
-
-The local API keeps the original's single-instance behaviour: launching a
-second time opens the settings in the running app and exits.
+| `NOWCAST_PLAYERS_URL` | override the `players.json` URL, or `off` to skip fetching |
 
 ## Layout
 
 | File | Responsibility |
 |---|---|
-| `src/main.cpp` | entry point, single-instance hand-off, screenshot/version modes |
-| `src/application.h` | top-level wiring: settings, observer, pipeline, presence, tray, API |
+| `src/main.cpp` | entry point, single-instance hand-off, screenshot and version modes |
+| `src/application.h` | wires settings, observer, pipeline, presence, tray and API together |
 | `src/system_media_observer.h` | MPRIS watching, position extrapolation, transport control |
-| `src/mpris_id.h` | MPRIS bus-name preprocessing (media-players spec) |
-| `src/pipeline.h`, `src/edits_engine.h` | metadata pipeline + preset JSON engine |
-| `src/music_api.h` | Deezer, iTunes, Spotify, TIDAL APIs + OAuth2 |
-| `src/loon_client.h` | loon cover-proxy protocol client |
-| `src/presence_format.h` | presence formatter + rate limiter (shared with preview) |
+| `src/mpris_id.h` | MPRIS bus-name preprocessing from the media-players spec |
+| `src/pipeline.h`, `src/edits_engine.h` | metadata pipeline and preset JSON engine |
+| `src/music_api.h` | Deezer, iTunes, Spotify and TIDAL APIs, OAuth2 |
+| `src/loon_client.h` | loon cover-proxy client |
+| `src/presence_format.h` | presence formatter and rate limiter, shared with the preview |
 | `src/discord_presence.h` | Discord RPC consumer |
-| `src/services.h` | players database + icons, news, update check |
-| `src/settings.h` | JSON settings (original key names + Nowcast appearance keys) |
+| `src/services.h` | players database and icons, news, update check |
+| `src/settings.h` | JSON settings |
 | `src/stats.h` | local listening statistics |
-| `src/theme.h`, `src/ui_widgets.h` | themes/accent stylesheet, small widgets |
+| `src/theme.h`, `src/ui_widgets.h` | theme stylesheet, toggle switch, small helpers |
 | `src/settings_window.h` | the settings UI |
 | `src/tray.h`, `src/local_api.h`, `src/i18n.h`, `src/brand.h` | tray, HTTP API, translations, product identity |
 
 ## Tests
 
-- `tests/test_core.cpp` — preset edits from the embedded JSON, settings
-  round-trip + migration, presence formatting + rate limiter, players database
-  + icon download/md5, pipeline staleness, loon protocol against a mock
-  WebSocket server, local listening statistics
-- `tests/e2e_mpris.sh` — headless app + fake MPRIS player: local API status,
-  preset edit applied, single-instance hand-off
-- `tests/e2e_identity.sh` — identity-qualified player lookup from a fixture
+- `tests/test_core.cpp` covers preset edits, settings round-trip and
+  migration, presence formatting and the rate limiter, the players database
+  and icon download, pipeline staleness, the loon protocol against a mock
+  WebSocket server, and listening statistics.
+- `tests/e2e_mpris.sh` starts a headless app and a fake MPRIS player, checks
+  that a preset edit reaches `/status`, and confirms single-instance
+  hand-off.
+- `tests/e2e_identity.sh` checks the identity-qualified player lookup against
+  a fixture.
 
-## Legal & credits
+## Legal and credits
 
-Nowcast is an independent project released under the [MIT licence](LICENSE).
-It is not affiliated with Music Presence, Discord, or any music service named
-in the app.
+Nowcast is released under the [MIT licence](LICENSE). It is not affiliated
+with Music Presence, Discord, or any music service named in the app.
 
-- Player identifiers and icons: [`music-presence/media-players`](https://github.com/music-presence/media-players) (MIT)
+- Player identifiers and icons: `music-presence/media-players` (MIT)
 - Interface translations: `music-presence/translations` (MIT)
 - Discord RPC: `ungive/discord-rpc` fork (MIT), rapidjson (MIT)
 - Local HTTP server: cpp-httplib (MIT)
 - Application framework: Qt 6 (LGPLv3)
 
-Nowcast contains no code from Music Presence. Its embedded filter presets,
-translations and player database are configuration data from permissively
-licensed sources or interoperability research.
+The embedded filter presets, translations and player database are
+configuration data from permissively licensed sources or interoperability
+research, not code from Music Presence.

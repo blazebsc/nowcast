@@ -1,4 +1,4 @@
-// media::Media and friends — mirrors the original's core data types
+// media::Media and friends: mirrors the original's core data types
 #pragma once
 
 #include <QString>

@@ -1,4 +1,4 @@
-// main — single-instance via the local API, then Application::run().
+// main: single-instance via the local API, then Application::run().
 // --screenshot-settings <file.png> [panel] renders the settings window offscreen.
 // --resource-check prints bundled resource availability (dev/CI).
 #include "application.h"

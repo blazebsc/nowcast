@@ -1,4 +1,4 @@
-// api::LoonMediaAmender support — independent client for the loon cover proxy
+// api::LoonMediaAmender support: independent client for the loon cover proxy
 // protocol (github.com/ungive/loon, protocol spec in api/messages.proto; the
 // reference implementation is all-rights-reserved, this is written from the
 // public wire format for interoperability).

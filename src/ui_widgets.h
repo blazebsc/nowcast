@@ -119,7 +119,7 @@ inline QFrame* stat_card(const QString& label_text, QLabel*& value_out, QWidget*
     auto* v = new QVBoxLayout(f);
     v->setContentsMargins(16, 14, 16, 14);
     v->setSpacing(2);
-    value_out = new QLabel(QStringLiteral("—"), f);
+    value_out = new QLabel(QStringLiteral("0"), f);
     value_out->setObjectName("statValue");
     v->addWidget(value_out);
     auto* l = new QLabel(label_text.toUpper(), f);
@@ -164,9 +164,9 @@ inline QPixmap placeholder_cover(int size, const QColor& tint) {
     return out;
 }
 
-// Formats milliseconds as "3h 12m" / "12m" / "45s" / "—".
+// Formats milliseconds as "3h 12m" / "12m" / "45s" / "0m".
 inline QString format_duration(qint64 ms) {
-    if (ms <= 0) return QStringLiteral("—");
+    if (ms <= 0) return QStringLiteral("0m");
     const qint64 secs = ms / 1000;
     const qint64 hours = secs / 3600;
     const qint64 mins = (secs % 3600) / 60;

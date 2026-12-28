@@ -1,4 +1,4 @@
-// Application — top-level wiring, mirrors the original's flow:
+// Application: top-level wiring, mirrors the original's flow:
 // setup() → observers + pipeline + consumer + local API; run() → Qt event loop.
 #pragma once
 
@@ -157,7 +157,7 @@ public:
                 });
         observer_->start();
 
-        qCInfo(logApp) << "Application::setup done — waiting for media";
+        qCInfo(logApp) << "Application::setup done, waiting for media";
     }
 
     ~Application() override {
@@ -325,7 +325,7 @@ private:
         }.join(u'\x1f');
     }
 
-    // definitions::amenders::MusicApiAmender analog — tries the API matching
+    // definitions::amenders::MusicApiAmender analog: tries the API matching
     // the player first (MusicApiAmenderOptions per-player behavior), then the
     // enabled generic chain, then uploads local covers through the loon proxy.
     class MusicApiAmender : public QObject {
@@ -397,7 +397,7 @@ private:
                 });
         }
 
-        // definitions::amenders::ImageProxyAmender analog — upload local art
+        // definitions::amenders::ImageProxyAmender analog: upload local art
         void fall_back_to_local_cover(const media::Media& m, const QString& key,
                                       std::function<void(std::optional<api::music::AlbumInfo>)> done) {
             const QString art = m.art_url;

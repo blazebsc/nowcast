@@ -1,4 +1,4 @@
-// Translation loading — the original embeds its translations (":/translations");
+// Translation loading: the original embeds its translations (":/translations");
 // here the 35 compiled languages from music-presence/translations (MIT) are
 // embedded at :/i18n. Contexts match the original (e.g. "SettingsWindow"), so
 // the shipped translations apply to strings copied verbatim from them.

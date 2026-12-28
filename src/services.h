@@ -1,7 +1,7 @@
 // Online services mirroring the original's data sources:
 // - PlayersDatabase: live.musicpresence.app/v3/players.json (well-known players)
 // - NewsService:     news.musicpresence.app/v1/static/news.min.json + NewsDialog
-// - UpdateService:   GitHub releases check (informational in the rebuild —
+// - UpdateService:   GitHub releases check (informational only; the rebuild
 //                    the auto-installer from ungive/update makes no sense here,
 //                    since updating would replace this clone with the original)
 #pragma once
@@ -234,7 +234,7 @@ private:
     // land in music-presence/media-players)
     static void add_builtins(QVector<WellKnownPlayer>& players) {
         for (const auto& p : players)
-            if (p.id == u"riff"_s) return;   // upstream added it — nothing to do
+            if (p.id == u"riff"_s) return;   // upstream added it, nothing to do
         WellKnownPlayer riff;
         riff.id = u"riff"_s;
         riff.name = u"Riff"_s;

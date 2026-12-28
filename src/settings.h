@@ -1,4 +1,4 @@
-// settings::SettingsManager — JSON settings with the original's key names.
+// settings::SettingsManager: JSON settings with the original's key names.
 // Structure mirrors SettingsManager<SettingsConfigVersion<1>> as recovered
 // from the binary (discord_settings, discord_appearance, media_detection,
 // player_settings, metadata_edits, services, advanced).
@@ -261,8 +261,8 @@ public:
 
     // ---- metadata edits ----
     // The original stores the presets as denylist/allowlist id arrays:
-    //   disabled_edits        — default-on edits (filters, repairs, recommended) the user turned off
-    //   enabled_optional_edits — default-off edits (optional replacements) the user turned on
+    //   disabled_edits:        default-on edits (filters, repairs, recommended) the user turned off
+    //   enabled_optional_edits: default-off edits (optional replacements) the user turned on
     bool edit_enabled(const QString& id, bool default_enabled) const {
         const QJsonObject me = sub("metadata_edits");
         if (default_enabled)
@@ -405,7 +405,7 @@ private:
         if (v.isArray()) {
             for (const auto& item : v.toArray()) out.append(item.toString());
         } else if (v.isObject()) {
-            // legacy shape: {id: true} — true entries were enabled
+            // legacy shape: {id: true}, true entries were enabled
             const QJsonObject o = v.toObject();
             for (auto it = o.begin(); it != o.end(); ++it)
                 if (it.value().toBool()) out.append(it.key());

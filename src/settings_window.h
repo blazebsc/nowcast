@@ -1,4 +1,4 @@
-// SettingsWindow — Nowcast's settings UI: branded sidebar, Now Playing
+// SettingsWindow: Nowcast's settings UI, branded sidebar, Now Playing
 // dashboard with transport controls, Discord-style live preview with accent
 // colours, players list with logos/search, preset editor with a test box,
 // local listening statistics, and the service/advanced/language/about panels.
@@ -96,7 +96,7 @@ protected:
         if (max_ms == 0) {
             p.setPen(text);
             p.drawText(rect().adjusted(0, 0, 0, -10), Qt::AlignCenter,
-                       "No listening time yet — play something!");
+                       "No listening time yet. Play something!");
         }
     }
 
@@ -111,7 +111,7 @@ class SettingsWindow : public QDialog {
 public:
     explicit SettingsWindow(settings::SettingsManager& s, QWidget* parent = nullptr)
         : QDialog(parent), s_(s) {
-        setWindowTitle(QStringLiteral("%1 — Settings").arg(brand::name()));
+        setWindowTitle(QStringLiteral("%1 Settings").arg(brand::name()));
         resize(980, 680);
         setMinimumSize(880, 600);
 
@@ -327,7 +327,7 @@ private:
     // ====================================================== now playing
     QWidget* make_now_playing_panel() {
         QWidget* page = make_page("Now Playing",
-            "What you're listening to right now — and what your friends see on Discord.");
+            "What you're listening to right now, and what your friends see on Discord.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         // hero card
@@ -584,7 +584,7 @@ private:
     // ====================================================== appearance
     QWidget* make_appearance_panel() {
         QWidget* page = make_page("Appearance",
-            "Tune your status card and the look of the app.");
+            "Preview your status card and pick a theme.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         // Discord-style preview
@@ -839,8 +839,7 @@ private:
     // ========================================================== discord
     QWidget* make_discord_panel() {
         QWidget* page = make_page("Discord",
-            "Everything about sharing your status in Discord. The status is set for all "
-            "Discord clients running on this device.");
+            "Sharing your status with every Discord client running on this device.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         auto* status_card = ui::card(page);
@@ -933,8 +932,8 @@ private:
     // ========================================================== players
     QWidget* make_players_panel() {
         QWidget* page = make_page("Players",
-            "Control which applications are shared and how they are named. Players are "
-            "recognised through the public media-players database.");
+            "Pick which players are shared and how they are named. Names and icons come "
+            "from the public media-players database.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         players_search_ = new QLineEdit(page);
@@ -990,7 +989,7 @@ private:
             name_label->setStyleSheet("font-weight: 600; font-size: 11pt;");
             titles->addWidget(name_label);
             QString sub = id;
-            if (!m.is_empty()) sub += "  ·  " + m.title + (m.artist.isEmpty() ? "" : " — " + m.artist);
+            if (!m.is_empty()) sub += "  ·  " + m.title + (m.artist.isEmpty() ? "" : " by " + m.artist);
             auto* sub_label = new QLabel(sub, card);
             sub_label->setObjectName("muted");
             titles->addWidget(sub_label);
@@ -1031,8 +1030,8 @@ private:
     // ========================================================= metadata
     QWidget* make_metadata_panel() {
         QWidget* page = make_page("Metadata",
-            "Presets applied to song metadata: filters for broken metadata and "
-            "advertisements, repairs and replacements. Toggle any preset below.");
+            "Presets that clean up song metadata: filters for broken data and ads, "
+            "repairs, and name replacements. Flip any switch to turn a preset on or off.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         struct Category { edits::Kind kind; const char* title; };
@@ -1066,7 +1065,7 @@ private:
                     const QJsonObject ex = e.example;
                     for (auto it = ex.begin(); it != ex.end(); ++it)
                         parts << it.key() + ": " + it.value().toVariant().toString();
-                    if (!parts.isEmpty()) tip += "\n\nExample — " + parts.join(", ");
+                    if (!parts.isEmpty()) tip += "\n\nExample: " + parts.join(", ");
                 }
                 cb->setToolTip(tip);
                 connect(cb, &QCheckBox::toggled, this, [this, e](bool on) {
@@ -1186,7 +1185,7 @@ private:
         m.player_name = player.name;
         pipeline::PipelineMedia pm{player, m, {}};
         if (!pipeline::passes_filters(pm, s_)) {
-            met_result_->setText("Filtered out — this media would not be shared at all.");
+            met_result_->setText("Filtered out. This media would not be shared.");
             return;
         }
         pipeline::apply_preset_edits(pm, s_);
@@ -1213,8 +1212,8 @@ private:
     // ========================================================= services
     QWidget* make_services_panel() {
         QWidget* page = make_page("Services",
-            "Music APIs used to get album covers and song links. Spotify and TIDAL "
-            "require your own developer credentials.");
+            "Music APIs for album covers and song links. Spotify and TIDAL need your "
+            "own developer credentials.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         auto* g = group("Album covers", page);
@@ -1350,7 +1349,7 @@ private:
     // ======================================================== statistics
     QWidget* make_statistics_panel() {
         QWidget* page = make_page("Statistics",
-            "Your listening history, tracked locally on this device — nothing is uploaded.");
+            "Listening history tracked on this device. Nothing is uploaded.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         auto* row = new QHBoxLayout();
@@ -1488,7 +1487,7 @@ private:
 
     // =========================================================== general
     QWidget* make_general_panel() {
-        QWidget* page = make_page("General", "Basic settings for the app's behaviour.");
+        QWidget* page = make_page("General", "Basic app behaviour.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         auto* g = group("Application", page);
@@ -1534,7 +1533,7 @@ private:
 
     // ========================================================== advanced
     QWidget* make_advanced_panel() {
-        QWidget* page = make_page("Advanced", "Update rate limiting, the local API and config files.");
+        QWidget* page = make_page("Advanced", "Rate limits, the local API and config files.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
 
         auto* g = group("Presence updates", page);
@@ -1608,7 +1607,7 @@ private:
 
     // ========================================================== language
     QWidget* make_language_panel() {
-        QWidget* page = make_page("Language", "Choose the language used in the app.");
+        QWidget* page = make_page("Language", "Language used by the app.");
         auto* v = qobject_cast<QVBoxLayout*>(page->layout());
         auto* g = group("Language / English", page);
         auto* form = new QFormLayout(g);

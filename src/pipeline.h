@@ -1,4 +1,4 @@
-// pipeline::Pipeline — the original routes every MediaOrigin through
+// pipeline::Pipeline: the original routes every MediaOrigin through
 // Filter → Transformer → Amender → Consumer. This is the same shape with
 // std::function hooks (the original uses typed hook classes: pipeline::Filter,
 // pipeline::Transformer, pipeline::Amender, pipeline::Consumer).
